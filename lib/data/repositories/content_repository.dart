@@ -1,0 +1,124 @@
+import '../../domain/models/exercise.dart';
+import '../../domain/models/lesson.dart';
+import '../../domain/models/project_item.dart';
+import '../../domain/models/reference_entry.dart';
+import '../../domain/models/revision_card.dart';
+import '../../domain/models/rust_error_entry.dart';
+import '../catalogs/errors_catalog.dart';
+import '../catalogs/exercises_catalog.dart';
+import '../catalogs/levels_catalog.dart';
+import '../catalogs/playground_examples_catalog.dart';
+import '../catalogs/projects_catalog.dart';
+import '../catalogs/reference_catalog.dart';
+import '../catalogs/revision_catalog.dart';
+
+/// Point d'accès unique et en lecture seule à tout le contenu pédagogique
+/// de RustForge Academy (données statiques embarquées dans l'application).
+///
+/// Sépare clairement les données pédagogiques (catalogues Dart const/final)
+/// de la couche présentation : aucun widget ne lit directement un catalogue.
+class ContentRepository {
+  const ContentRepository();
+
+  List<LearningLevel> get levels => levelsCatalog;
+
+  LearningLevel levelById(String id) =>
+      levels.firstWhere((l) => l.id == id);
+
+  Lesson? lessonById(String id) {
+    for (final level in levels) {
+      for (final chapter in level.chapters) {
+        for (final lesson in chapter.lessons) {
+          if (lesson.id == id) return lesson;
+        }
+      }
+    }
+    return null;
+  }
+
+  Chapter? chapterOfLesson(String lessonId) {
+    for (final level in levels) {
+      for (final chapter in level.chapters) {
+        if (chapter.lessons.any((l) => l.id == lessonId)) return chapter;
+      }
+    }
+    return null;
+  }
+
+  LearningLevel? levelOfLesson(String lessonId) {
+    for (final level in levels) {
+      if (level.allLessons.any((l) => l.id == lessonId)) return level;
+    }
+    return null;
+  }
+
+  int get totalLessonCount =>
+      levels.fold(0, (sum, level) => sum + level.lessonCount);
+
+  List<Exercise> get exercises => exercisesCatalog;
+
+  Exercise? exerciseById(String id) =>
+      exercises.where((e) => e.id == id).cast<Exercise?>().firstOrNull;
+
+  int get totalExerciseCount => exercises.length;
+
+  List<RustErrorEntry> get errors => errorsCatalog;
+
+  List<RevisionCard> get revisionCards => revisionCatalog;
+
+  List<ReferenceEntry> get referenceEntries => referenceCatalog;
+
+  List<String> get referenceCategories =>
+      referenceEntries.map((e) => e.category).toSet().toList()..sort();
+
+  List<ProjectItem> get projects => projectsCatalog;
+
+  List<PlaygroundExample> get playgroundExamples => playgroundExamplesCatalog;
+
+  /// Retourne la prochaine leçon non terminée après [afterLessonId], ou la
+  /// toute première leçon du parcours si [afterLessonId] est nul.
+  Lesson? nextLesson({String? afterLessonId, required Set<String> completed}) {
+    final all = levels.expand((l) => l.allLessons).toList();
+    if (afterLessonId != null) {
+      final index = all.indexWhere((l) => l.id == afterLessonId);
+      if (index != -1 && index + 1 < all.length) {
+        for (var i = index + 1; i < all.length; i++) {
+          if (!completed.contains(all[i].id)) return all[i];
+        }
+      }
+    }
+    for (final lesson in all) {
+      if (!completed.contains(lesson.id)) return lesson;
+    }
+    return all.isEmpty ? null : all.last;
+  }
+
+  /// Recherche simple insensible à la casse sur le titre/description des
+  /// leçons, entrées de référence et fiches de révision.
+  List<ReferenceEntry> searchReference(String query) {
+    if (query.trim().isEmpty) return referenceEntries;
+    final q = query.toLowerCase();
+    return referenceEntries
+        .where((e) =>
+            e.title.toLowerCase().contains(q) ||
+            e.description.toLowerCase().contains(q) ||
+            e.category.toLowerCase().contains(q) ||
+            e.syntax.toLowerCase().contains(q))
+        .toList();
+  }
+
+  List<Lesson> searchLessons(String query) {
+    if (query.trim().isEmpty) return const [];
+    final q = query.toLowerCase();
+    return levels
+        .expand((l) => l.allLessons)
+        .where((lesson) =>
+            lesson.title.toLowerCase().contains(q) ||
+            lesson.objective.toLowerCase().contains(q))
+        .toList();
+  }
+}
+
+extension _FirstOrNull<T> on Iterable<T> {
+  T? get firstOrNull => isEmpty ? null : first;
+}
