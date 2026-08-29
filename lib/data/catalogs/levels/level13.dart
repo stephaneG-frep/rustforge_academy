@@ -386,5 +386,204 @@ final level13 = LearningLevel(
         ),
       ],
     ),
+    Chapter(
+      id: 'n13-c3',
+      levelId: 'niveau-13',
+      title: "Aller plus loin dans le partage d'état",
+      description:
+          "Send et Sync en détail, puis RwLock et les types atomiques comme alternatives à Mutex.",
+      lessons: [
+        Lesson(
+          id: 'l-13-3-1',
+          chapterId: 'n13-c3',
+          title: "Send et Sync en détail",
+          objective: "Comprendre précisément ce que garantissent les traits Send et Sync, et pourquoi ils apparaissent dans les messages d'erreur du compilateur.",
+          estimatedMinutes: 8,
+          introduction:
+              "Send et Sync sont les deux traits marqueurs qui permettent au compilateur de garantir l'absence de data races, sans coût à l'exécution.",
+          explanation: const [
+            "Send et Sync sont deux traits marqueurs (marker traits) : ils ne définissent aucune "
+                "méthode, ils servent uniquement à documenter, au niveau du système de types, une "
+                "propriété du type concerné, vérifiée automatiquement par le compilateur.",
+            "Un type T est Send si sa propriété (ownership) peut être transférée en toute sécurité "
+                "vers un autre thread. La quasi-totalité des types Rust sont Send automatiquement, "
+                "sauf ceux qui utilisent en interne un mécanisme non thread-safe, comme Rc<T> (un "
+                "compteur de références non atomique).",
+            "Un type T est Sync si &T (une référence partagée vers T) peut être envoyée en toute "
+                "sécurité vers un autre thread, ce qui revient à dire que T peut être accédé depuis "
+                "plusieurs threads simultanément sans data race. Un Mutex<T> est Sync même si T ne "
+                "l'est pas, car le Mutex garantit lui-même l'exclusion mutuelle.",
+            "La plupart du temps, on ne pense jamais explicitement à Send/Sync : ce sont des bornes "
+                "implicites vérifiées automatiquement dès qu'on utilise thread::spawn ou toute autre "
+                "API concurrente. Elles deviennent visibles surtout quand une erreur de compilation "
+                "les cite explicitement : c'est le signal qu'on essaie de partager quelque chose de "
+                "non thread-safe.",
+          ],
+          analogy:
+              "Send, c'est comme un colis qu'on peut confier à un transporteur pour qu'il l'emporte "
+              "ailleurs (il change de propriétaire) ; Sync, c'est comme une vitrine que plusieurs "
+              "personnes peuvent regarder en même temps sans problème, tant que personne ne peut la "
+              "modifier sans autorisation.",
+          codeExample: const CodeExample(
+            caption: "Une fonction générique qui exige des données Send",
+            code: 'use std::rc::Rc;\n'
+                'use std::sync::Arc;\n'
+                'use std::thread;\n'
+                '\n'
+                'fn necessite_send<T: Send + \'static>(valeur: T) {\n'
+                '    thread::spawn(move || {\n'
+                '        let _ = valeur;\n'
+                '    });\n'
+                '}\n'
+                '\n'
+                'fn main() {\n'
+                '    necessite_send(Arc::new(42)); // Arc<i32> est Send : ceci compile.\n'
+                '    // necessite_send(Rc::new(42)); // Rc<i32> n\'est pas Send : cette ligne ne compile pas.\n'
+                '}',
+            lineNotes: [
+              LineNote(
+                line: 5,
+                explanation: "La borne T: Send + 'static exige que la valeur puisse être transférée vers un autre thread et n'emprunte rien de temporaire.",
+              ),
+              LineNote(line: 6, explanation: "valeur est déplacée (move) dans la closure exécutée par le thread créé."),
+              LineNote(line: 12, explanation: "Arc<i32> implémente Send : cet appel compile sans problème."),
+              LineNote(line: 13, explanation: "Rc<i32> n'implémente pas Send : cette ligne ne compilerait pas si elle n'était pas en commentaire."),
+            ],
+          ),
+          keyPoints: const [
+            "Send : peut être transféré (déplacé) vers un autre thread. Sync : peut être partagé "
+                "par référence (&T) entre threads.",
+            "Ce sont des traits marqueurs, sans méthode, généralement déduits automatiquement par "
+                "le compilateur pour vos propres types.",
+            "thread::spawn exige F: Send + 'static et T: Send + 'static ; ces bornes sont vérifiées "
+                "entièrement à la compilation.",
+          ],
+          warnings: const [
+            "Implémenter manuellement (unsafe impl) Send ou Sync pour un type qui ne l'est pas "
+                "réellement est extrêmement dangereux : on désactive une vérification de sécurité "
+                "du compilateur sans qu'il puisse prévenir un vrai bug.",
+            "necessite_send dans l'exemple ne fait pas de join() : rien ne garantit que le thread "
+                "créé se termine avant la fin du programme.",
+          ],
+          commonMistakes: const [
+            "Confondre Send et Sync : un type peut être Send sans être Sync (comme Cell<T>).",
+            "Croire que Send/Sync sont des traits qu'on implémente soi-même couramment : dans "
+                "l'immense majorité des cas, ils sont déduits automatiquement, jamais écrits à la main.",
+          ],
+          devTip:
+              "Quand une erreur de compilation mentionne is not Send, cherchez généralement un Rc, "
+              "un Cell ou un RefCell caché quelque part dans la donnée que vous essayez de partager "
+              "entre threads : ce sont les coupables les plus fréquents.",
+          exerciseId: 'ex-l-13-3-1',
+          correction:
+              "necessite_send accepte seulement des types T: Send + 'static, car cette valeur est "
+              "déplacée dans une closure exécutée sur un autre thread. Arc<i32> est Send (son "
+              "compteur de références est atomique), donc l'appel avec Arc::new(42) compile ; "
+              "Rc<i32> n'est pas Send, donc l'appel équivalent ne compilerait pas.",
+          summary:
+              "Send permet de transférer une valeur entre threads, Sync permet de la partager par "
+              "référence ; ce sont des traits marqueurs vérifiés automatiquement par le compilateur, "
+              "visibles notamment dans les bornes de thread::spawn.",
+        ),
+        Lesson(
+          id: 'l-13-3-2',
+          chapterId: 'n13-c3',
+          title: "RwLock et types atomiques : choisir le bon outil",
+          objective: "Savoir choisir entre Mutex, RwLock et types atomiques selon le profil d'accès à une donnée partagée.",
+          estimatedMinutes: 8,
+          introduction:
+              "Mutex n'est pas toujours l'outil le plus adapté : RwLock et les types atomiques "
+              "offrent des alternatives selon les besoins.",
+          explanation: const [
+            "Le Mutex vu précédemment interdit toute lecture concurrente, même entre plusieurs "
+                "lecteurs qui ne modifient rien : chaque accès, lecture comme écriture, passe par le "
+                "même verrou exclusif. RwLock<T> (read-write lock) assouplit cette contrainte : il "
+                "autorise soit plusieurs lecteurs simultanés (via read()), soit un seul écrivain "
+                "exclusif (via write()), jamais les deux en même temps.",
+            "C'est un excellent choix quand une donnée est lue très souvent et modifiée rarement "
+                "(une configuration partagée, un cache) : les lectures concurrentes ne se bloquent "
+                "pas mutuellement, contrairement à un Mutex classique.",
+            "Pour un cas encore plus simple, un compteur numérique partagé, la bibliothèque "
+                "standard propose les types atomiques (std::sync::atomic::AtomicUsize, AtomicBool, "
+                "etc.) : ils permettent des opérations comme fetch_add sans passer par aucun verrou "
+                "explicite, avec des performances souvent meilleures pour ce cas précis.",
+            "Choisir le bon outil dépend du besoin : les channels pour transmettre des messages "
+                "entre tâches indépendantes, Mutex pour un accès exclusif simple, RwLock quand les "
+                "lectures dominent largement les écritures, et les types atomiques pour de simples "
+                "compteurs ou drapeaux partagés.",
+          ],
+          analogy:
+              "RwLock, c'est comme une salle de lecture de bibliothèque : plusieurs personnes "
+              "peuvent consulter les rayonnages en même temps (lecteurs simultanés), mais dès qu'un "
+              "bibliothécaire doit réorganiser les étagères (écrivain), tout le monde doit sortir le "
+              "temps qu'il termine.",
+          codeExample: const CodeExample(
+            caption: "Un lecteur et un écrivain sur une même configuration partagée",
+            code: 'use std::sync::{Arc, RwLock};\n'
+                'use std::thread;\n'
+                '\n'
+                'fn main() {\n'
+                '    let config = Arc::new(RwLock::new(String::from("mode-normal")));\n'
+                '\n'
+                '    let lecteur = Arc::clone(&config);\n'
+                '    let handle_lecture = thread::spawn(move || {\n'
+                '        let valeur = lecteur.read().unwrap();\n'
+                '        println!("Lecture : {}", valeur);\n'
+                '    });\n'
+                '\n'
+                '    let ecrivain = Arc::clone(&config);\n'
+                '    let handle_ecriture = thread::spawn(move || {\n'
+                '        let mut valeur = ecrivain.write().unwrap();\n'
+                '        *valeur = String::from("mode-avance");\n'
+                '    });\n'
+                '\n'
+                '    handle_lecture.join().unwrap();\n'
+                '    handle_ecriture.join().unwrap();\n'
+                '\n'
+                '    println!("Valeur finale : {}", *config.read().unwrap());\n'
+                '}',
+            lineNotes: [
+              LineNote(line: 5, explanation: "RwLock::new enveloppe la donnée dans un verrou lecture/écriture, ici combiné à un Arc pour le partage entre threads."),
+              LineNote(line: 9, explanation: "read() acquiert un accès en lecture, compatible avec d'autres lectures simultanées."),
+              LineNote(line: 15, explanation: "write() acquiert un accès exclusif en écriture, incompatible avec toute lecture ou écriture concurrente."),
+              LineNote(line: 22, explanation: "Après les deux join(), la lecture finale reflète l'état après la mise à jour du thread écrivain."),
+            ],
+          ),
+          keyPoints: const [
+            "RwLock<T> autorise plusieurs lecteurs simultanés (read()) ou un seul écrivain "
+                "exclusif (write()), jamais les deux ensemble.",
+            "RwLock est préférable à Mutex quand les lectures sont bien plus fréquentes que les "
+                "écritures.",
+            "Les types atomiques (AtomicUsize, AtomicBool...) offrent une alternative sans verrou "
+                "pour de simples compteurs ou drapeaux partagés.",
+          ],
+          warnings: const [
+            "Un RwLock avec des écritures très fréquentes n'apporte aucun bénéfice par rapport à "
+                "un Mutex, et ajoute une complexité inutile.",
+            "Comme pour Mutex, garder un verrou (read ou write) plus longtemps que nécessaire peut "
+                "bloquer d'autres threads inutilement.",
+          ],
+          commonMistakes: const [
+            "Utiliser un RwLock pour une donnée modifiée aussi souvent que lue : le gain de "
+                "performance espéré n'existe pas dans ce cas.",
+            "Oublier qu'un accès en écriture (write()) attend que tous les lecteurs en cours aient "
+                "terminé avant de pouvoir démarrer.",
+          ],
+          devTip:
+              "Pour un simple compteur partagé entre threads, préférez un AtomicUsize avec "
+              "fetch_add à un Arc<Mutex<usize>> : c'est plus simple et généralement plus rapide.",
+          exerciseId: 'ex-l-13-3-2',
+          correction:
+              "RwLock permet un accès en lecture (read()) qui n'empêche pas d'autres lectures "
+              "simultanées, et un accès en écriture (write()) qui devient exclusif ; ici, le thread "
+              "lecteur et le thread écrivain accèdent chacun à leur tour à la donnée protégée, et "
+              "join() garantit que les deux sont terminés avant l'affichage final.",
+          summary:
+              "RwLock<T> autorise plusieurs lecteurs ou un seul écrivain à la fois, idéal pour des "
+              "données lues souvent et modifiées rarement ; les types atomiques offrent une "
+              "alternative sans verrou pour de simples compteurs.",
+        ),
+      ],
+    ),
   ],
 );

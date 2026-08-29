@@ -116,4 +116,38 @@ final exercisesLevel03 = <Exercise>[
         'peut_etre_un_nombre était None. La correction est d\'ajouter un return; (ou équivalent) '
         'après le println! dans le bloc else : else { println!("Rien à traiter"); return; };.',
   ),
+  Exercise(
+    id: 'ex-l-3-3-1',
+    type: ExerciseType.predireSortie,
+    levelId: 'niveau-3',
+    title: 'Que va afficher cette boucle étiquetée ?',
+    prompt: 'Quelle sera la sortie exacte (dans l\'ordre) de ce programme ?',
+    codeSnippet: '''fn main() {
+    'lignes: for i in 0..5 {
+        for j in 0..5 {
+            if i == j {
+                continue 'lignes;
+            }
+            if i + j == 4 {
+                break 'lignes;
+            }
+            println!("i={}, j={}", i, j);
+        }
+    }
+}''',
+    correctAnswer: 'i=1, j=0\ni=2, j=0\ni=2, j=1\ni=3, j=0',
+    explanation:
+        'continue \'lignes; saute directement au i suivant dès que i == j (pour i=0, i=1, i=2) ; '
+        'puis à i=3, j=1, la condition i + j == 4 déclenche break \'lignes; qui arrête tout avant '
+        'd\'imprimer ce couple.',
+    detailedCorrection:
+        'À i=0, j=0 : i == j est vrai, continue \'lignes; passe directement à i=1 sans imprimer '
+        'ni tester le reste de la boucle interne. À i=1 : j=0 n\'est pas égal à i, i + j = 1 (pas '
+        '4), donc "i=1, j=0" est affiché ; j=1 est égal à i, continue \'lignes; passe à i=2. À '
+        'i=2 : j=0 affiche "i=2, j=0", j=1 affiche "i=2, j=1", j=2 est égal à i donc continue '
+        '\'lignes; passe à i=3. À i=3 : j=0 affiche "i=3, j=0" ; j=1 n\'est pas égal à i mais '
+        'i + j = 4, donc break \'lignes; arrête immédiatement les deux boucles avant tout autre '
+        'affichage. La sortie complète, dans l\'ordre, est donc : i=1, j=0 puis i=2, j=0 puis '
+        'i=2, j=1 puis i=3, j=0.',
+  ),
 ];

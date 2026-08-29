@@ -326,5 +326,286 @@ fn main() {
         ),
       ],
     ),
+    Chapter(
+      id: 'n2-c3',
+      levelId: 'niveau-2',
+      title: 'Approfondir les types et les opérateurs',
+      description: 'Les opérateurs Rust, les subtilités des types numériques, et les booléens/caractères en pratique.',
+      lessons: [
+        Lesson(
+          id: 'l-2-3-1',
+          chapterId: 'n2-c3',
+          title: 'Opérateurs arithmétiques, de comparaison et logiques',
+          objective: 'Connaître les opérateurs arithmétiques, de comparaison et logiques de Rust, et leur comportement précis (priorité, court-circuit).',
+          estimatedMinutes: 7,
+          introduction:
+              'Rust propose un jeu d\'opérateurs classique mais avec quelques subtilités : pas '
+              'd\'opérateur d\'incrémentation ++, une division entière qui tronque, et des '
+              'opérateurs logiques en court-circuit.',
+          explanation: const [
+            'Les opérateurs arithmétiques sont + - * / % , appliqués entre valeurs de même type. '
+                'Contrairement à C ou JavaScript, Rust n\'a pas ++ ni -- : il faut écrire x += 1; '
+                'ou x = x + 1;. La division entre deux entiers (i32 / i32) est une division '
+                'entière qui tronque le résultat, alors que la division entre deux f64 est une '
+                'division flottante classique.',
+            'Les opérateurs de comparaison == != < > <= >= renvoient toujours un bool, et ne '
+                'comparent que des valeurs de même type : comparer un i32 à un i64 directement ne '
+                'compile pas, il faut d\'abord convertir avec as.',
+            'Les opérateurs logiques && (ET) et || (OU) fonctionnent en court-circuit : dans '
+                'a() && b(), b() n\'est évalué que si a() est vrai ; dans a() || b(), b() n\'est '
+                'évalué que si a() est faux. C\'est utile pour éviter des appels coûteux ou '
+                'risqués (comme diviser par une valeur potentiellement nulle) quand la première '
+                'condition suffit déjà à trancher.',
+            'Les opérateurs d\'affectation composée (+=, -=, *=, /=, %=) combinent une opération '
+                'et une affectation en une seule instruction, et nécessitent que la variable soit '
+                'mut. La priorité des opérateurs suit les règles mathématiques usuelles (* et / '
+                'avant + et -), et les parenthèses permettent de forcer un ordre d\'évaluation précis.',
+          ],
+          analogy:
+              'Les opérateurs logiques en court-circuit sont comme un videur de boîte de nuit qui '
+              'vérifie d\'abord la pièce d\'identité (a()) : si elle est invalide, il ne prend '
+              'même pas la peine de vérifier la liste des invités (b()) — le refus est déjà acquis.',
+          codeExample: const CodeExample(
+            caption: 'Opérateurs arithmétiques, de comparaison et logiques',
+            code: '''fn division_sure(a: i32, b: i32) -> bool {
+    b != 0 && a / b > 1
+}
+
+fn main() {
+    let a = 7;
+    let b = 2;
+    println!("division entiere: {}", a / b);
+    println!("reste: {}", a % b);
+
+    let c = 7.0 / 2.0;
+    println!("division flottante: {}", c);
+
+    println!("comparaison: {}", a > b);
+    println!("securise: {}", division_sure(10, 0));
+}''',
+            lineNotes: [
+              LineNote(line: 2, explanation: '&& est en court-circuit : si b != 0 est faux, a / b n\'est jamais évalué, évitant une division par zéro.'),
+              LineNote(line: 8, explanation: 'a / b est une division entière : 7 / 2 vaut 3, pas 3.5.'),
+              LineNote(line: 9, explanation: '% renvoie le reste de la division entière : 7 % 2 vaut 1.'),
+              LineNote(line: 11, explanation: '7.0 / 2.0 est une division flottante classique : le résultat est 3.5.'),
+            ],
+          ),
+          keyPoints: const [
+            'Rust n\'a pas ++ ni -- : on utilise += 1 ou x = x + 1.',
+            'La division entre deux entiers tronque (division entière) ; entre deux flottants, elle est exacte.',
+            '&& et || sont évalués en court-circuit : le second opérande n\'est évalué que si nécessaire.',
+          ],
+          warnings: const [
+            'Diviser un entier par zéro (a / 0 avec a: i32) provoque une panique à l\'exécution ; '
+                'il n\'y a pas d\'exception à intercepter comme dans d\'autres langages, il faut '
+                'vérifier b != 0 avant.',
+          ],
+          commonMistakes: const [
+            'Écrire x++ ou x-- en pensant que ça compile : Rust ne les supporte pas, il faut '
+                'x += 1; ou x -= 1;.',
+            'Oublier que la division entière tronque : s\'attendre à 3.5 pour 7 / 2 alors que le '
+                'résultat est 3 (i32).',
+          ],
+          devTip:
+              'Placez toujours la condition la plus rapide/sûre en premier dans un && ou un ||, '
+              'comme b != 0 && a / b > 1 : le court-circuit protège naturellement la suite de l\'expression.',
+          exerciseId: 'ex-l-2-3-1',
+          correction:
+              'b != 0 && a / b > 1 : avec b = 0, b != 0 est faux, donc grâce au court-circuit de '
+              '&&, a / b n\'est jamais évalué et la fonction renvoie directement false sans jamais '
+              'provoquer de panique par division par zéro.',
+          summary:
+              'Les opérateurs arithmétiques suivent les règles usuelles (division entière vs '
+              'flottante), et && / || s\'évaluent en court-circuit, ce qui permet d\'écrire des '
+              'vérifications sûres en une seule expression.',
+        ),
+        Lesson(
+          id: 'l-2-3-2',
+          chapterId: 'n2-c3',
+          title: 'Entiers et flottants : limites, précision et dépassement',
+          objective: 'Comprendre les limites de représentation des entiers (dépassement de capacité) et des flottants (imprécision), et savoir les anticiper.',
+          estimatedMinutes: 8,
+          introduction:
+              'Chaque type numérique a des limites précises : un i32 ne peut pas dépasser environ '
+              '2,1 milliards, et un f64 ne représente pas toujours exactement les nombres décimaux.',
+          explanation: const [
+            'Chaque type entier a un minimum et un maximum accessibles via des constantes '
+                'associées : i32::MAX vaut 2147483647, i32::MIN vaut -2147483648, u8::MAX vaut '
+                '255. Dépasser cette limite (overflow) a un comportement différent selon le mode '
+                'de compilation : en mode debug, Rust panique immédiatement ; en mode release '
+                '(optimisé), le comportement par défaut est de « wrap around » (revenir '
+                'silencieusement au minimum), ce qui peut cacher des bugs si on ne s\'en méfie pas.',
+            'Pour gérer un dépassement explicitement, Rust propose des méthodes dédiées : '
+                'checked_add renvoie une Option (None en cas de dépassement), saturating_add '
+                'plafonne à la valeur maximale/minimale du type, et wrapping_add effectue '
+                'volontairement un rebouclage. Ces méthodes rendent l\'intention du développeur '
+                'explicite, plutôt que de compter sur le comportement implicite du mode de compilation.',
+            'Les flottants (f32, f64) ne représentent pas exactement tous les nombres décimaux, à '
+                'cause de leur codage en base 2 : 0.1 + 0.2 ne vaut pas exactement 0.3 en mémoire, '
+                'mais quelque chose de très proche (0.30000000000000004). Comparer deux flottants '
+                'avec == est donc risqué ; on préfère vérifier que leur différence est inférieure '
+                'à une petite tolérance (epsilon).',
+            'Ces subtilités ne sont pas des défauts de Rust : elles existent dans presque tous les '
+                'langages qui utilisent la représentation IEEE 754 pour les flottants (C, Java, '
+                'Python...). Rust a simplement le mérite de vous forcer à y penser explicitement '
+                'plutôt que de les cacher.',
+          ],
+          analogy:
+              'Un type entier est comme un compteur kilométrique à nombre de chiffres fixe : une '
+              'fois le maximum atteint, soit il refuse d\'avancer (panique en debug), soit il '
+              'repart silencieusement à zéro (wrap en release). Un flottant est comme une règle '
+              'graduée dont les graduations les plus fines ne tombent jamais exactement sur '
+              'certaines valeurs décimales : on lit une valeur très proche, mais rarement pile exacte.',
+          codeExample: const CodeExample(
+            caption: 'Dépassement d\'entier et imprécision des flottants',
+            code: '''fn main() {
+    let presque_max: u8 = 255;
+    match presque_max.checked_add(1) {
+        Some(valeur) => println!("resultat: {}", valeur),
+        None => println!("depassement detecte !"),
+    }
+
+    let plafonne = presque_max.saturating_add(10);
+    println!("plafonne a: {}", plafonne);
+
+    let somme = 0.1 + 0.2;
+    println!("0.1 + 0.2 = {}", somme);
+    println!("egal a 0.3 ? {}", (somme - 0.3).abs() < f64::EPSILON);
+}''',
+            lineNotes: [
+              LineNote(line: 2, explanation: '255 est déjà u8::MAX : ajouter 1 dépasserait la capacité du type.'),
+              LineNote(line: 3, explanation: 'checked_add renvoie une Option : None signale explicitement le dépassement.'),
+              LineNote(line: 8, explanation: 'saturating_add plafonne au maximum du type (255) plutôt que de déborder.'),
+              LineNote(line: 13, explanation: 'Comparer des flottants nécessite une tolérance (epsilon) plutôt qu\'une égalité stricte ==.'),
+            ],
+          ),
+          keyPoints: const [
+            'Chaque type entier a des bornes (i32::MAX, u8::MAX...) ; les dépasser provoque une '
+                'panique en debug, un rebouclage silencieux en release.',
+            'checked_add, saturating_add et wrapping_add rendent la gestion du dépassement '
+                'explicite et intentionnelle.',
+            'Les flottants ne représentent pas exactement tous les nombres décimaux : comparez-les '
+                'avec une tolérance, jamais avec ==.',
+          ],
+          warnings: const [
+            'Ne comparez jamais deux f64 avec == pour tester une égalité mathématique attendue : '
+                'utilisez (a - b).abs() < epsilon.',
+          ],
+          commonMistakes: const [
+            'Compter sur le comportement de rebouclage (wrap) en mode release sans le documenter '
+                'explicitement : ce comportement diffère du mode debug et peut surprendre en production.',
+            'Ignorer les dépassements possibles sur des types étroits comme u8 ou i8 lors '
+                'd\'additions répétées dans une boucle.',
+          ],
+          devTip:
+              'Dès qu\'une opération arithmétique peut dépasser les bornes du type dans un '
+              'contexte réel (compteur, somme cumulée), préférez checked_add/checked_sub/checked_mul '
+              'à l\'opérateur brut : le code documente alors explicitement le cas d\'erreur.',
+          exerciseId: 'ex-l-2-3-2',
+          correction:
+              'presque_max vaut déjà 255 (u8::MAX) ; checked_add(1) dépasse cette borne et renvoie '
+              'donc None, ce qui affiche « depassement detecte ! », tandis que saturating_add(10) '
+              'plafonne le résultat à 255 au lieu de déborder.',
+          summary:
+              'Les types entiers ont des bornes précises qu\'on peut dépasser (overflow) ; '
+              'checked_add/saturating_add rendent ce risque explicite, et les flottants doivent '
+              'être comparés avec une tolérance plutôt qu\'avec ==.',
+        ),
+        Lesson(
+          id: 'l-2-3-3',
+          chapterId: 'n2-c3',
+          title: 'Booléens et caractères',
+          objective: 'Manipuler le type bool au-delà des conditions simples, et exploiter les méthodes utiles du type char.',
+          estimatedMinutes: 6,
+          introduction:
+              'bool et char semblent être de « petits » types, mais ils offrent des méthodes '
+              'pratiques trop souvent ignorées par les débutants.',
+          explanation: const [
+            'Le type bool ne contient que deux valeurs, true et false, mais il se combine avec '
+                'les opérateurs logiques (&&, ||, !) pour construire des conditions complexes. Une '
+                'expression booléenne peut aussi être stockée dans une variable et réutilisée, ce '
+                'qui améliore souvent la lisibilité par rapport à une condition longue répétée '
+                'plusieurs fois.',
+            'Le type char représente un caractère Unicode complet (pas seulement ASCII), ce qui '
+                'lui permet de contenir des lettres accentuées (\'é\'), des symboles (\'€\') ou '
+                'même des emojis (\'🦀\'), chacun occupant jusqu\'à 4 octets en mémoire.',
+            'char propose des méthodes utiles pour l\'analyse de texte : is_alphabetic(), '
+                'is_numeric(), is_whitespace(), is_uppercase(), to_uppercase(), to_lowercase(). '
+                'Ces méthodes évitent d\'écrire des comparaisons manuelles fragiles comme '
+                'c >= \'a\' && c <= \'z\', qui de plus ne fonctionnent pas correctement pour '
+                'l\'Unicode au-delà de l\'alphabet latin.',
+            'On peut convertir un char en son code numérique Unicode avec as u32, et inversement '
+                'tenter de convertir un u32 en char avec char::from_u32(...), qui renvoie une '
+                'Option car tous les nombres ne correspondent pas à un caractère Unicode valide.',
+          ],
+          analogy:
+              'bool est un interrupteur à deux positions, mais on peut câbler plusieurs '
+              'interrupteurs ensemble (&&, ||) pour piloter un système plus complexe. char est '
+              'comme une carte d\'identité individuelle qui, en plus de porter un symbole, sait '
+              'elle-même répondre à des questions sur sa propre nature (« suis-je une lettre ? », '
+              '« suis-je un chiffre ? »).',
+          codeExample: const CodeExample(
+            caption: 'Méthodes utiles de bool et char',
+            code: '''fn main() {
+    let age = 20;
+    let a_un_diplome = true;
+    let est_eligible = age >= 18 && a_un_diplome;
+    println!("eligible: {}", est_eligible);
+
+    let caracteres = ['a', 'Z', '9', ' ', 'é'];
+    for c in caracteres {
+        println!(
+            "{} -> alphabetique: {}, numerique: {}, espace: {}",
+            c,
+            c.is_alphabetic(),
+            c.is_numeric(),
+            c.is_whitespace()
+        );
+    }
+
+    let code = 'A' as u32;
+    println!("code Unicode de A : {}", code);
+}''',
+            lineNotes: [
+              LineNote(line: 4, explanation: 'est_eligible combine deux conditions avec && dans une variable nommée, plus lisible qu\'une condition répétée.'),
+              LineNote(line: 7, explanation: 'Un tableau de char peut mélanger lettres, chiffres, espace et caractères accentués.'),
+              LineNote(line: 12, explanation: 'is_alphabetic() fonctionne aussi pour les lettres accentuées comme é, contrairement à une comparaison manuelle a-z.'),
+              LineNote(line: 18, explanation: 'as u32 convertit un char en son code Unicode numérique.'),
+            ],
+          ),
+          keyPoints: const [
+            'bool se combine avec &&, || et ! pour construire des conditions lisibles, '
+                'éventuellement nommées dans une variable.',
+            'char représente un caractère Unicode complet, avec des méthodes comme '
+                'is_alphabetic(), is_numeric(), is_whitespace().',
+            'as u32 convertit un char en son code Unicode ; char::from_u32(n) fait l\'inverse et '
+                'renvoie une Option.',
+          ],
+          warnings: const [
+            'Une comparaison manuelle comme c >= \'a\' && c <= \'z\' ignore les lettres accentuées '
+                'et les majuscules : préférez les méthodes is_alphabetic()/is_uppercase() fournies par char.',
+          ],
+          commonMistakes: const [
+            'Écrire une condition booléenne complexe directement dans un if sans la nommer, ce qui '
+                'nuit à la lisibilité (préférer let est_eligible = ...; puis if est_eligible {...}).',
+            'Oublier que char::from_u32 renvoie une Option<char> et non un char directement, car '
+                'certains nombres ne correspondent à aucun caractère Unicode valide.',
+          ],
+          devTip:
+              'Pour valider une saisie utilisateur caractère par caractère (mot de passe, code '
+              'postal...), préférez toujours les méthodes is_* de char à des comparaisons '
+              'manuelles de plages : elles sont plus sûres et plus lisibles.',
+          exerciseId: 'ex-l-2-3-3',
+          correction:
+              '\'9\'.is_numeric() vaut true (c\'est un chiffre), \'a\'.is_alphabetic() vaut true '
+              '(c\'est une lettre), et \' \'.is_whitespace() vaut true (c\'est une espace) : les '
+              'trois méthodes ciblent chacune une catégorie précise de caractère.',
+          summary:
+              'bool se combine avec des opérateurs logiques pour des conditions lisibles ; char '
+              'offre des méthodes comme is_alphabetic(), is_numeric() et is_whitespace() bien plus '
+              'fiables que des comparaisons manuelles.',
+        ),
+      ],
+    ),
   ],
 );

@@ -366,5 +366,166 @@ final level20 = LearningLevel(
         ),
       ],
     ),
+    Chapter(
+      id: 'n20-c4',
+      levelId: 'niveau-20',
+      title: 'Sécurité, maintenance et optimisation avancée',
+      description: 'Durcir un code exposé à des entrées non fiables, le faire évoluer sans casser ses utilisateurs, et choisir la bonne structure de données.',
+      lessons: [
+        Lesson(
+          id: 'l-20-4-1',
+          chapterId: 'n20-c4',
+          title: 'Sécurité en Rust : dépassements d\'entier, panics et validation des entrées',
+          objective: 'Prévenir les dépassements d\'entier, les panics déclenchés par des entrées non fiables, et durcir une fonction exposée à l\'extérieur.',
+          estimatedMinutes: 11,
+          introduction: 'La sécurité mémoire de Rust ne protège pas automatiquement contre les dépassements d\'entier, les panics sur entrée invalide ou les dépendances vulnérables : ce sont des responsabilités additionnelles du développeur.',
+          explanation: const [
+            'En mode debug, un dépassement d\'entier déclenche un panic ; en mode release, par défaut, il « wrappe » silencieusement, car overflow-checks vaut false. Ce comportement, différent selon le mode de compilation, est une source fréquente de bugs logiques difficiles à détecter tant qu\'on n\'a pas explicitement testé les bornes.',
+            'Les méthodes checked_add, checked_sub, wrapping_add et saturating_add rendent le comportement voulu explicite dans le code, plutôt que de dépendre du mode de compilation : checked_* renvoie Option, None en cas de dépassement, saturating_* plafonne à la borne du type, wrapping_* reboucle intentionnellement.',
+            'Toute entrée provenant de l\'extérieur, utilisateur, réseau ou fichier, doit être considérée non fiable : indexer un slice avec un indice non validé peut paniquer, un déni de service potentiel, et désérialiser sans limite de taille peut permettre une attaque par épuisement de mémoire. Valider la longueur, la plage ou le format avant de traiter est un réflexe de sécurité, pas un détail.',
+            'cargo audit et cargo deny complètent cette hygiène en vérifiant que les dépendances elles-mêmes ne contiennent pas de vulnérabilités connues, base RUSTSEC, ni de licences incompatibles : la sécurité d\'une application dépend aussi de sa chaîne de dépendances, pas seulement de son propre code.',
+          ],
+          analogy: 'Ignorer les dépassements d\'entier et les entrées non validées, c\'est comme construire un coffre-fort blindé, la sécurité mémoire de Rust, mais laisser la porte d\'entrée du bâtiment grande ouverte : le blindage ne sert à rien si le point d\'entrée n\'est jamais vérifié.',
+          codeExample: const CodeExample(
+            caption: 'Rendre explicite la gestion d\'un dépassement possible',
+            code: 'fn calculer_total(prix_unitaire: u32, quantite: u32) -> Option<u32> {\n'
+                '    prix_unitaire.checked_mul(quantite)\n'
+                '}\n'
+                '\n'
+                'fn traiter_commande(prix_unitaire: u32, quantite: u32) {\n'
+                '    match calculer_total(prix_unitaire, quantite) {\n'
+                '        Some(total) => println!("Total: {total}"),\n'
+                '        None => eprintln!("Quantité ou prix invalide : dépassement de capacité"),\n'
+                '    }\n'
+                '}',
+            lineNotes: [
+              LineNote(line: 2, explanation: 'checked_mul renvoie None en cas de dépassement de capacité au lieu de paniquer (debug) ou de wrapper silencieusement (release) : le comportement est identique quel que soit le mode de compilation.'),
+              LineNote(line: 6, explanation: 'Le match force à traiter explicitement le cas de dépassement, plutôt que de laisser le mode de compilation décider silencieusement du comportement.'),
+              LineNote(line: 8, explanation: 'None correspond à un dépassement : traiter ce cas comme une erreur métier explicite évite un panic ou un résultat numérique silencieusement faux.'),
+            ],
+          ),
+          keyPoints: const [
+            'Le comportement d\'un dépassement d\'entier diffère entre debug (panic) et release (wrap silencieux) par défaut : ne vous fiez jamais à ce comportement implicite dans du code sensible.',
+            'checked_*, saturating_* et wrapping_* rendent le comportement voulu explicite dans le code, indépendamment du mode de compilation.',
+            'Toute entrée externe doit être validée avant traitement ; cargo audit vérifie en plus que les dépendances ne portent pas de vulnérabilité connue.',
+          ],
+          warnings: const [
+            'Ne testez jamais le comportement d\'un calcul proche des bornes uniquement en mode debug : le passage en release peut faire disparaître silencieusement le panic protecteur et introduire un bug logique en production.',
+          ],
+          commonMistakes: const [
+            'Utiliser l\'opérateur * ou + brut sur des entiers venant d\'une entrée externe sans jamais envisager un dépassement possible, en supposant à tort que Rust protège automatiquement contre ce cas comme il le fait pour la mémoire.',
+          ],
+          devTip: 'Sur tout calcul impliquant une taille, une quantité ou un prix venant de l\'extérieur, préférez systématiquement checked_* à l\'opérateur arithmétique brut : le coût en lisibilité est minime comparé au bug qu\'il évite.',
+          exerciseId: 'ex-l-20-4-1',
+          correction: 'wrapping_add calcule la somme modulo 256 pour un u8 : 250 + 10 = 260, et 260 mod 256 = 4, affiché tel quel, un comportement explicite et voulu plutôt qu\'un panic ou un wrap silencieux et implicite.',
+          summary: 'checked_*, saturating_* et wrapping_* rendent explicite la gestion des dépassements d\'entier, et toute entrée externe doit être validée avant traitement.',
+        ),
+        Lesson(
+          id: 'l-20-4-2',
+          chapterId: 'n20-c4',
+          title: 'Maintenance à long terme : versioning sémantique et dépréciation',
+          objective: 'Faire évoluer une bibliothèque Rust dans le temps sans casser ses utilisateurs, grâce au versioning sémantique et à la dépréciation progressive.',
+          estimatedMinutes: 10,
+          introduction: 'Un crate publié n\'est jamais figé : le versioning sémantique et les mécanismes de dépréciation permettent de le faire évoluer sans casser brutalement le code de ceux qui en dépendent.',
+          explanation: const [
+            'Le versioning sémantique découpe un numéro de version en MAJOR.MINOR.PATCH : PATCH pour un correctif sans changement d\'API, MINOR pour un ajout rétrocompatible, MAJOR pour un changement cassant. Cargo utilise ce contrat pour résoudre automatiquement les dépendances compatibles.',
+            'Retirer une fonction publique, changer sa signature, ou même ajouter une variante à un enum public non marqué #[non_exhaustive] sont des changements cassants qui exigent un bump de version MAJOR : les utilisateurs du crate doivent pouvoir anticiper ce genre de rupture.',
+            '#[deprecated], avec un message optionnel expliquant le remplacement, permet de signaler qu\'un élément sera retiré dans une future version majeure, sans le retirer immédiatement : le compilateur émet un avertissement chez tous les appelants, qui ont le temps de migrer avant la rupture réelle.',
+            '#[non_exhaustive] sur une struct ou un enum public empêche les appelants de faire un pattern matching exhaustif ou une construction par littéral direct, ce qui laisse la liberté d\'ajouter un champ ou une variante plus tard sans que ce soit un changement cassant au sens de semver.',
+          ],
+          analogy: 'Le versioning sémantique est comme un contrat de location : PATCH, c\'est réparer un robinet qui fuit sans rien changer au bail ; MINOR, c\'est ajouter une prise électrique en plus ; MAJOR, c\'est redessiner le plan de l\'appartement, et le locataire doit être prévenu à l\'avance, jamais découvrir le changement en rentrant chez lui.',
+          codeExample: const CodeExample(
+            caption: 'Déprécier une fonction avant de la retirer',
+            code: 'pub struct Rapport {\n'
+                '    pub titre: String,\n'
+                '    pub contenu: String,\n'
+                '}\n'
+                '\n'
+                '#[deprecated(since = "2.1.0", note = "utilisez Rapport::generer à la place")]\n'
+                'pub fn creer_rapport(titre: &str, contenu: &str) -> Rapport {\n'
+                '    Rapport { titre: titre.to_string(), contenu: contenu.to_string() }\n'
+                '}\n'
+                '\n'
+                'impl Rapport {\n'
+                '    pub fn generer(titre: &str, contenu: &str) -> Self {\n'
+                '        Rapport { titre: titre.to_string(), contenu: contenu.to_string() }\n'
+                '    }\n'
+                '}',
+            lineNotes: [
+              LineNote(line: 1, explanation: 'Les champs pub de Rapport sont eux-mêmes un engagement d\'API : en ajouter est rétrocompatible, mais en retirer un ou changer leur type serait un changement MAJOR.'),
+              LineNote(line: 6, explanation: '#[deprecated] déclenche un avertissement du compilateur chez chaque appelant de creer_rapport, avec le message d\'aide indiquant le remplacement recommandé.'),
+              LineNote(line: 6, explanation: 'since = "2.1.0" documente la version à partir de laquelle l\'élément est déprécié, utile pour savoir depuis combien de temps la migration est possible avant un retrait en version majeure.'),
+              LineNote(line: 11, explanation: 'generer est la nouvelle API recommandée : elle coexiste avec creer_rapport le temps que les utilisateurs migrent, avant que celle-ci ne soit retirée dans une future version MAJOR.'),
+            ],
+          ),
+          keyPoints: const [
+            'MAJOR.MINOR.PATCH communique la nature d\'un changement : correctif, ajout rétrocompatible, ou rupture.',
+            '#[deprecated] avertit les appelants avant un retrait définitif, en laissant le temps de migrer.',
+            '#[non_exhaustive] préserve la liberté d\'ajouter des champs ou variantes plus tard sans que ce soit un changement cassant.',
+          ],
+          warnings: const [
+            'Ajouter une variante à un enum public sans #[non_exhaustive] est un changement cassant caché : tout code appelant qui fait un match exhaustif sur cet enum cesse de compiler dès que la variante est ajoutée.',
+          ],
+          commonMistakes: const [
+            'Retirer directement une fonction publique dès qu\'une meilleure alternative existe, sans période de dépréciation : cela casse immédiatement tous les projets qui l\'utilisaient, sans leur laisser le temps de migrer.',
+          ],
+          devTip: 'Avant de publier une version MAJOR, utilisez cargo-semver-checks, ou l\'outil équivalent, pour détecter automatiquement les changements cassants qui vous auraient échappé, notamment sur de grosses bibliothèques où il est facile d\'en manquer un.',
+          exerciseId: 'ex-l-20-4-2',
+          correction: 'Le compilateur émet warning: use of deprecated function `creer_rapport`, suivi du message défini dans note, car #[deprecated] signale l\'usage à chaque site d\'appel sans bloquer la compilation, pour laisser le temps de migrer vers Rapport::generer.',
+          summary: 'Le versioning sémantique et #[deprecated] permettent à un crate d\'évoluer dans le temps sans casser brutalement ses utilisateurs.',
+        ),
+        Lesson(
+          id: 'l-20-4-3',
+          chapterId: 'n20-c4',
+          title: 'Optimisation algorithmique : choisir la bonne structure de données',
+          objective: 'Reconnaître quand un choix de structure de données change la complexité algorithmique d\'un programme, avant même de penser aux micro-optimisations.',
+          estimatedMinutes: 10,
+          introduction: 'La plus grosse victoire de performance vient rarement d\'une micro-optimisation bas niveau : elle vient souvent de remplacer une structure de données par une autre mieux adaptée au problème.',
+          explanation: const [
+            'Rechercher un élément dans un Vec<T> non trié coûte O(n) : chaque .contains() ou recherche manuelle parcourt potentiellement toute la collection. Le même besoin exprimé avec un HashSet<T> ou un HashMap<K, V> coûte O(1) en moyenne, un changement de complexité qui domine largement tout gain obtenu par ailleurs.',
+            'Le choix dépend aussi de l\'usage réel : un Vec reste imbattable pour un parcours séquentiel complet ou de petites collections, où le coût constant plus faible d\'un Vec l\'emporte sur la complexité asymptotique d\'une HashMap ; un BTreeMap garde les clés triées et permet des requêtes par plage, ce qu\'un HashMap ne permet pas.',
+            'Avant d\'optimiser à la ligne, il faut d\'abord se demander si l\'algorithme lui-même contient un travail redondant : une recherche répétée dans une boucle, un motif O(n²), peut souvent devenir O(n) en pré-calculant un HashMap une seule fois avant la boucle, plutôt qu\'en refaisant une recherche linéaire à chaque itération.',
+            'Cette réflexion doit rester guidée par la mesure, comme dans les leçons précédentes sur le profiling : un algorithme en O(n²) sur une collection de vingt éléments est probablement plus rapide en pratique qu\'un O(n log n) mal implémenté avec beaucoup de surcoût constant. La complexité asymptotique guide l\'intuition, mais ne remplace jamais la mesure sur les tailles de données réelles.',
+          ],
+          analogy: 'Choisir la bonne structure de données, c\'est comme choisir entre chercher un nom dans un annuaire papier trié, recherche dichotomique dans un BTreeMap, ou dans un répertoire de contacts à recherche instantanée, un HashMap, plutôt que de relire toute une pile de fiches en vrac, un Vec non trié, une par une.',
+          codeExample: const CodeExample(
+            caption: 'Transformer une recherche répétée O(n²) en O(n) avec un HashMap',
+            code: 'use std::collections::HashMap;\n'
+                '\n'
+                'fn compter_occurrences_lent(mots: &[&str], cible: &str) -> usize {\n'
+                '    mots.iter().filter(|&&m| m == cible).count()\n'
+                '}\n'
+                '\n'
+                'fn indexer_occurrences(mots: &[&str]) -> HashMap<&str, usize> {\n'
+                '    let mut index = HashMap::new();\n'
+                '    for &mot in mots {\n'
+                '        *index.entry(mot).or_insert(0) += 1;\n'
+                '    }\n'
+                '    index\n'
+                '}',
+            lineNotes: [
+              LineNote(line: 4, explanation: 'compter_occurrences_lent parcourt tout le slice à chaque appel : appelée n fois pour n mots différents, elle coûte O(n²) au total.'),
+              LineNote(line: 9, explanation: 'entry(mot).or_insert(0) construit l\'index en un seul passage O(n) : chercher ensuite le compte d\'un mot précis dans index coûte O(1) en moyenne, au lieu de reparcourir mots à chaque fois.'),
+              LineNote(line: 12, explanation: 'Une fois l\'index construit, toutes les recherches suivantes deviennent quasi instantanées : le coût de construction O(n) n\'est payé qu\'une seule fois.'),
+            ],
+          ),
+          keyPoints: const [
+            'Le choix d\'une structure de données peut changer la complexité algorithmique d\'un programme, un gain souvent bien plus important qu\'une micro-optimisation locale.',
+            'HashMap et HashSet offrent une recherche O(1) en moyenne ; Vec reste imbattable pour un parcours séquentiel ou de petites collections ; BTreeMap permet des requêtes par plage.',
+            'Une recherche répétée dans une boucle est un signal d\'alerte classique de motif O(n²) : pré-calculer un index une seule fois transforme souvent ce motif en O(n).',
+          ],
+          warnings: const [
+            'La complexité asymptotique ignore les constantes : sur une petite collection, un Vec avec une recherche linéaire peut rester plus rapide en pratique qu\'un HashMap à cause du coût du hachage. Mesurez avant de généraliser une règle.',
+          ],
+          commonMistakes: const [
+            'Chercher un élément avec .contains() sur un Vec à l\'intérieur d\'une boucle qui elle-même itère sur une autre collection, créant un motif O(n²) invisible à la lecture rapide du code mais très coûteux dès que les deux collections grandissent.',
+          ],
+          devTip: 'Quand vous repérez une recherche à l\'intérieur d\'une boucle, posez-vous systématiquement la question : est-ce que je peux pré-calculer une structure d\'index, HashMap ou HashSet, une seule fois avant la boucle plutôt que de refaire cette recherche à chaque itération ?',
+          exerciseId: 'ex-l-20-4-3',
+          correction: '!vus.insert(mot) détecte un doublon en une seule opération O(1) en moyenne : insert renvoie false si la valeur était déjà présente, combinant vérification et ajout sans recherche séparée.',
+          summary: 'Le choix d\'une structure de données adaptée, HashMap ou HashSet plutôt que Vec pour une recherche fréquente, change souvent la complexité algorithmique bien plus qu\'une micro-optimisation.',
+        ),
+      ],
+    ),
   ],
 );

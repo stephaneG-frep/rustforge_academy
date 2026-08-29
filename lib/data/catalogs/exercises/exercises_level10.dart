@@ -59,4 +59,29 @@ final exercisesLevel10 = <Exercise>[
     detailedCorrection:
         "C'est vrai : un littéral comme \"bonjour\" n'est pas alloué dynamiquement, il fait partie des données statiques embarquées dans le binaire compilé au même titre que le code lui-même. Il est donc valide pendant toute la durée d'exécution du programme, ce qui correspond exactement à la définition du lifetime 'static. C'est différent d'une String::from(\"bonjour\") qui, elle, alloue dynamiquement sur le heap et a une durée de vie liée à son scope, pas 'static.",
   ),
+  Exercise(
+    id: 'ex-l-10-2-3',
+    type: ExerciseType.predireSortie,
+    levelId: 'niveau-10',
+    title: 'Lifetimes indépendants : ça compile ou pas ?',
+    prompt: "Ce code compile-t-il ? Si oui, qu'affiche-t-il ?",
+    codeSnippet: "fn premier<'a, 'b>(x: &'a str, y: &'b str) -> &'a str {\n"
+        '    x\n'
+        '}\n'
+        '\n'
+        'fn main() {\n'
+        '    let x = String::from("cuivre");\n'
+        '    let resultat;\n'
+        '    {\n'
+        '        let y = String::from("temporaire");\n'
+        '        resultat = premier(&x, &y);\n'
+        '    }\n'
+        '    println!("{}", resultat);\n'
+        '}',
+    correctAnswer: 'Oui, ça compile et affiche : cuivre',
+    explanation:
+        "Le retour de premier est annoté &'a str, donc lié uniquement à x : y (et son lifetime 'b, plus court) peut disparaître sans affecter la validité de resultat.",
+    detailedCorrection:
+        "Ce code compile parfaitement et affiche \"cuivre\". La fonction premier déclare deux lifetimes indépendants <'a, 'b> : x est &'a str, y est &'b str, et le retour est explicitement &'a str, donc lié uniquement à x. Même si y (et sa donnée \"temporaire\") est détruit à la fin du bloc interne, cela n'a aucune incidence puisque resultat ne dépend que de x, qui reste valide jusqu'à la fin de main. Si le retour avait été annoté avec un seul lifetime 'a partagé par x ET y, ce code aurait alors échoué à la compilation.",
+  ),
 ];

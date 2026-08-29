@@ -380,5 +380,342 @@ final level18 = LearningLevel(
         ),
       ],
     ),
+    Chapter(
+      id: 'n18-c3',
+      levelId: 'niveau-18',
+      title: 'unsafe fn, traits avancés et types avancés',
+      description: 'Déclarer ses propres fonctions unsafe, exploiter les traits avancés (types associés, disambiguïsation) et les types avancés (newtype, alias, types dynamiquement dimensionnés).',
+      lessons: [
+        Lesson(
+          id: 'l-18-3-1',
+          chapterId: 'n18-c3',
+          title: 'Déclarer et appeler ses propres fonctions unsafe',
+          objective: 'Comprendre quand et pourquoi marquer une fonction unsafe fn, et documenter le contrat qu\'elle impose à ses appelants.',
+          estimatedMinutes: 8,
+          introduction:
+              'unsafe fn n\'est pas une fonction « plus dangereuse » qu\'une autre : c\'est une fonction dont '
+              'le CONTRAT de sécurité ne peut pas être vérifié par le compilateur, et qui reporte donc cette '
+              'responsabilité sur l\'appelant.',
+          explanation: const [
+            'Marquer unsafe fn nom(...) signale que la fonction a des préconditions que le compilateur ne '
+                'peut pas vérifier (par exemple, un pointeur brut passé en paramètre doit être non nul et '
+                'valide, un indice doit être dans les limites...). Appeler une unsafe fn EXIGE d\'entourer '
+                'l\'appel lui-même d\'un bloc unsafe, exactement comme pour déréférencer un pointeur brut : le '
+                'compilateur force ainsi l\'appelant à accepter consciemment la responsabilité.',
+            'Le corps d\'une unsafe fn ne devient PAS pour autant une zone où « tout est permis » : il doit '
+                'toujours respecter les règles normales de Rust pour tout ce qui ne fait pas partie des cinq '
+                'superpouvoirs unsafe. Marquer une fonction unsafe est une promesse faite au compilateur que, '
+                'là où ces superpouvoirs sont utilisés à l\'intérieur, le développeur a vérifié les préconditions '
+                '— c\'est un mécanisme de documentation et de frontière d\'API, pas un interrupteur de sécurité global.',
+            'La convention est de documenter chaque unsafe fn avec une section # Safety dans son commentaire '
+                'de documentation, expliquant EXACTEMENT ce que l\'appelant doit garantir avant l\'appel (par '
+                'exemple : « l\'appelant doit garantir que pointeur est non nul et pointe vers une zone mémoire '
+                'valide d\'au moins N éléments »).',
+            'Un usage réel très courant : get_unchecked sur un slice évite la vérification des limites pour '
+                'la performance — l\'appeler avec un indice hors limites est un comportement indéfini, alors que '
+                'la version sûre get renvoie un Option. Envelopper un tel appel dans une petite fonction sûre et '
+                'bien documentée est l\'idiome recommandé pour exposer une API sûre construite sur de l\'unsafe interne.',
+          ],
+          analogy:
+              'Une unsafe fn est comme un médicament vendu uniquement sur ordonnance : le pharmacien (le '
+              'compilateur) ne vérifie plus lui-même que la dose est appropriée à ce patient précis — c\'est au '
+              'médecin prescripteur (l\'appelant, dans son propre bloc unsafe) d\'avoir vérifié le dossier avant de le prescrire.',
+          codeExample: const CodeExample(
+            caption: 'Une unsafe fn documentée, enveloppée dans une API publique sûre',
+            code:
+                '/// Retourne le premier element d\'un slice sans verifier qu\'il n\'est pas vide.\n'
+                '///\n'
+                '/// # Safety\n'
+                '///\n'
+                '/// L\'appelant doit garantir que `valeurs` contient au moins un element.\n'
+                '/// Appeler cette fonction sur un slice vide est un comportement indefini.\n'
+                'unsafe fn premier_sans_verification(valeurs: &[i32]) -> i32 {\n'
+                '    unsafe { *valeurs.get_unchecked(0) }\n'
+                '}\n'
+                '\n'
+                'fn premier_ou_zero(valeurs: &[i32]) -> i32 {\n'
+                '    if valeurs.is_empty() {\n'
+                '        0\n'
+                '    } else {\n'
+                '        // SAFETY: on vient de verifier que valeurs n\'est pas vide.\n'
+                '        unsafe { premier_sans_verification(valeurs) }\n'
+                '    }\n'
+                '}\n'
+                '\n'
+                'fn main() {\n'
+                '    let donnees = vec![10, 20, 30];\n'
+                '    println!("Premier element : {}", premier_ou_zero(&donnees));\n'
+                '}',
+            lineNotes: [
+              LineNote(
+                line: 7,
+                explanation: 'unsafe fn signale un contrat (des préconditions) que le compilateur ne peut pas vérifier ici.',
+              ),
+              LineNote(
+                line: 8,
+                explanation: 'Le corps utilise explicitement un bloc unsafe { ... } pour l\'opération à risque, même à l\'intérieur d\'une unsafe fn.',
+              ),
+              LineNote(
+                line: 16,
+                explanation: 'L\'appel à premier_sans_verification exige lui aussi un bloc unsafe côté appelant.',
+              ),
+              LineNote(
+                line: 12,
+                explanation: 'premier_ou_zero vérifie la précondition (slice non vide) avant d\'atteindre le code unsafe : elle reste une fonction sûre.',
+              ),
+            ],
+          ),
+          keyPoints: const [
+            'unsafe fn documente un contrat (des préconditions) que le compilateur ne peut pas vérifier lui-même.',
+            'Appeler une unsafe fn exige un bloc unsafe côté appelant, exactement comme déréférencer un pointeur brut.',
+            'La convention est de documenter chaque unsafe fn avec une section # Safety expliquant précisément ce que l\'appelant doit garantir.',
+          ],
+          warnings: const [
+            'Marquer une fonction unsafe fn ne rend pas magiquement le CODE À L\'INTÉRIEUR de son corps plus '
+                'permissif que d\'habitude : toutes les opérations qui ne font pas partie des 5 superpouvoirs unsafe restent vérifiées normalement par le compilateur.',
+            'Envelopper un appel unsafe risqué dans une fonction sûre sans avoir réellement vérifié la '
+                'précondition annule toute la protection : la fonction sûre affichée à l\'extérieur devient elle-même un vecteur de comportement indéfini.',
+          ],
+          commonMistakes: const [
+            'Déclarer une fonction unsafe fn sans documenter sa section # Safety : l\'appelant n\'a alors aucun moyen de savoir quelles préconditions respecter.',
+            'Oublier qu\'un appel à une fonction unsafe doit être entouré d\'un bloc unsafe explicite au point d\'appel, même lorsqu\'on se trouve déjà à l\'intérieur d\'une autre unsafe fn.',
+          ],
+          devTip:
+              'Le meilleur usage de unsafe fn est de l\'enfermer immédiatement dans une petite fonction '
+              'PUBLIQUE et SÛRE qui vérifie la précondition avant d\'appeler la version unsafe en interne : '
+              'exposez le moins de surface unsafe possible à vos utilisateurs.',
+          exerciseId: 'ex-l-18-3-1',
+          correction:
+              'premier_ou_zero vérifie d\'abord que le slice n\'est pas vide (is_empty), garantissant ainsi la '
+              'précondition exigée par premier_sans_verification, avant de l\'appeler dans un bloc unsafe : la '
+              'fonction publique reste sûre malgré son usage interne d\'unsafe.',
+          summary: 'unsafe fn documente et reporte un contrat de sécurité sur l\'appelant ; l\'idiome consiste à l\'envelopper dans une API publique sûre qui vérifie la précondition avant l\'appel.',
+        ),
+        Lesson(
+          id: 'l-18-3-2',
+          chapterId: 'n18-c3',
+          title:
+              'Traits avancés : types associés, opérateurs et disambiguïsation',
+          objective: 'Utiliser les types associés d\'un trait, surcharger un opérateur via un trait standard, et lever une ambiguïté entre deux méthodes de même nom avec la syntaxe pleinement qualifiée.',
+          estimatedMinutes: 9,
+          introduction:
+              'Au-delà des traits simples vus jusqu\'ici, Rust permet des traits avec un type associé '
+              'configurable, une surcharge d\'opérateurs via des traits standard, et une syntaxe pour lever toute '
+              'ambiguïté entre plusieurs implémentations.',
+          explanation: const [
+            'Un type associé (trait Iterator { type Item; fn next(&mut self) -> Option<Self::Item>; }) '
+                'permet à un trait d\'être générique sur UN type par implémentation, sans paramètre générique sur '
+                'le trait lui-même. Conséquence importante : un type ne peut implémenter Iterator qu\'UNE seule '
+                'fois (avec un seul Item fixé), contrairement à un trait générique Trait<T> qui pourrait être '
+                'implémenté plusieurs fois pour des T différents.',
+            'La surcharge d\'opérateurs passe par les traits de std::ops : implémenter std::ops::Add pour un '
+                'type personnalisé permet d\'utiliser + directement dessus. Add possède un type associé Output '
+                'et un paramètre générique par défaut Rhs = Self, illustrant comment un paramètre de type par '
+                'défaut simplifie le cas courant (additionner deux valeurs du même type) tout en restant personnalisable.',
+            'Quand deux traits en portée définissent une méthode de même nom pour un même type, appeler '
+                'valeur.methode() devient ambigu. La syntaxe de disambiguïsation Trait::methode(&valeur), ou sa '
+                'forme pleinement qualifiée <Type as Trait>::methode(&valeur), indique explicitement au '
+                'compilateur quelle implémentation utiliser.',
+            'Un supertrait (trait Affichable: std::fmt::Display { ... }) exige que tout type implémentant '
+                'Affichable implémente AUSSI Display, ce qui permet aux méthodes par défaut d\'Affichable de '
+                's\'appuyer en toute sécurité sur les fonctionnalités de Display (par exemple appeler '
+                'self.to_string() à l\'intérieur d\'une méthode par défaut d\'Affichable).',
+          ],
+          analogy:
+              'Un type associé, c\'est comme une case « à remplir une seule fois » sur un formulaire '
+              'administratif attaché à votre identité (une seule adresse officielle par personne), alors qu\'un '
+              'paramètre générique de trait, c\'est comme pouvoir déposer plusieurs formulaires différents pour '
+              'la même personne selon le contexte.',
+          codeExample: const CodeExample(
+            caption: 'Un type associé (Add), et une disambiguïsation entre deux traits',
+            code:
+                'use std::ops::Add;\n'
+                '\n'
+                '#[derive(Debug, Clone, Copy, PartialEq)]\n'
+                'struct Point {\n'
+                '    x: i32,\n'
+                '    y: i32,\n'
+                '}\n'
+                '\n'
+                'impl Add for Point {\n'
+                '    type Output = Point;\n'
+                '\n'
+                '    fn add(self, autre: Point) -> Point {\n'
+                '        Point { x: self.x + autre.x, y: self.y + autre.y }\n'
+                '    }\n'
+                '}\n'
+                '\n'
+                'trait Pilote {\n'
+                '    fn voler(&self) -> String {\n'
+                '        String::from("Le pilote fait voler l\'appareil")\n'
+                '    }\n'
+                '}\n'
+                '\n'
+                'trait Copilote {\n'
+                '    fn voler(&self) -> String {\n'
+                '        String::from("Le copilote prend les commandes")\n'
+                '    }\n'
+                '}\n'
+                '\n'
+                'struct Avion;\n'
+                'impl Pilote for Avion {}\n'
+                'impl Copilote for Avion {}\n'
+                '\n'
+                'fn main() {\n'
+                '    let somme = Point { x: 1, y: 2 } + Point { x: 3, y: 4 };\n'
+                '    println!("{:?}", somme);\n'
+                '\n'
+                '    let avion = Avion;\n'
+                '    println!("{}", Pilote::voler(&avion));\n'
+                '    println!("{}", Copilote::voler(&avion));\n'
+                '}',
+            lineNotes: [
+              LineNote(
+                line: 10,
+                explanation: 'type Output = Point; est le type associé du trait Add : il fixe ce que + doit produire pour ce type.',
+              ),
+              LineNote(
+                line: 12,
+                explanation: 'fn add(...) implémente réellement l\'opérateur + pour Point.',
+              ),
+              LineNote(
+                line: 37,
+                explanation: 'Pilote::voler(&avion) lève l\'ambiguïté : avion.voler() seul serait rejeté par le compilateur.',
+              ),
+            ],
+          ),
+          keyPoints: const [
+            'Un type associé (type Item;) autorise une seule implémentation du trait par type, contrairement à un paramètre générique de trait qui en autorise plusieurs.',
+            'Implémenter std::ops::Add (avec son type associé Output) permet d\'utiliser l\'opérateur + directement sur un type personnalisé.',
+            'Trait::methode(&valeur) (syntaxe pleinement qualifiée) lève l\'ambiguïté quand deux traits définissent une méthode de même nom.',
+          ],
+          warnings: const [
+            'avion.voler() seul ne compile pas dès que deux traits en portée définissent voler pour le même '
+                'type : le compilateur refuse de deviner, il faut la syntaxe explicite Trait::methode(&valeur).',
+          ],
+          commonMistakes: const [
+            'Essayer d\'implémenter Iterator deux fois pour le même type avec des Item différents : un type associé n\'autorise qu\'UNE implémentation du trait par type, contrairement à un trait générique.',
+            'Oublier le type associé Output en implémentant Add, ce qui provoque une erreur de compilation car le trait l\'exige explicitement.',
+          ],
+          devTip:
+              'Utilisez systématiquement Self comme paramètre générique par défaut d\'une méthode de trait '
+              '(comme Rhs = Self sur Add) : cela couvre le cas d\'usage le plus courant sans imposer de paramètre supplémentaire à chaque appel.',
+          exerciseId: 'ex-l-18-3-2',
+          correction:
+              'Pilote::voler(&avion) et Copilote::voler(&avion) utilisent la syntaxe de disambiguïsation '
+              'explicite : avion.voler() seul serait ambigu car deux traits en portée définissent une méthode voler pour Avion.',
+          summary: 'Les types associés fixent un type par implémentation de trait, les traits std::ops permettent la surcharge d\'opérateurs, et la syntaxe pleinement qualifiée lève les ambiguïtés entre méthodes de même nom.',
+        ),
+        Lesson(
+          id: 'l-18-3-3',
+          chapterId: 'n18-c3',
+          title: 'Types avancés : newtype, alias de type et types dynamiquement dimensionnés',
+          objective: 'Utiliser le pattern newtype pour renforcer la sécurité de type, créer des alias avec type, et comprendre pourquoi dyn Trait doit toujours être manipulé derrière une référence ou un pointeur.',
+          estimatedMinutes: 8,
+          introduction:
+              'Le système de types de Rust offre plusieurs outils avancés pour exprimer des garanties '
+              'supplémentaires (newtype), réduire la verbosité (alias de type), ou représenter des tailles inconnues à la compilation (types dynamiquement dimensionnés).',
+          explanation: const [
+            'Le pattern newtype, struct Kilometres(f64);, enveloppe un type existant dans une tuple struct à '
+                'un seul champ, créant un type RÉELLEMENT DISTINCT pour le compilateur, même si sa '
+                'représentation mémoire est identique au type enveloppé. Cela empêche de mélanger des valeurs '
+                'représentationnellement identiques mais sémantiquement différentes (Kilometres et Miles, tous '
+                'deux des f64), et permet aussi de contourner la règle de l\'orphelin (qui interdit d\'implémenter '
+                'un trait étranger sur un type étranger) en enveloppant le type dans un newtype local.',
+            'Un alias de type, type Kilometres = f64;, ne crée qu\'un SYNONYME, pas un nouveau type : '
+                'Kilometres et f64 restent totalement interchangeables, sans aucune distinction vérifiée par le '
+                'compilateur. Les alias servent surtout à raccourcir des signatures de type longues et répétées, '
+                'par exemple type ResultatIo<T> = Result<T, std::io::Error>;.',
+            'Le type ! (never, « jamais ») est le type des expressions qui ne rendent jamais la main, comme '
+                'le corps d\'une boucle loop sans break, un appel à panic!(), ou continue/return utilisés comme '
+                'expression. ! se force vers n\'importe quel autre type attendu, ce qui explique pourquoi un bras '
+                'de match qui panique peut cohabiter avec des bras qui renvoient une vraie valeur.',
+            'Les types dynamiquement dimensionnés (DST), comme str (et non &str) ou dyn Trait, ont une taille '
+                'connue seulement à l\'exécution, pas à la compilation. La règle de Rust est qu\'un DST doit '
+                'toujours être manipulé derrière un pointeur (&str, Box<dyn Trait>, &dyn Trait...). Tout '
+                'paramètre générique T porte implicitement une contrainte invisible T: Sized, sauf si elle est '
+                'explicitement relâchée avec T: ?Sized pour accepter des DST comme dyn Trait.',
+          ],
+          analogy:
+              'Le pattern newtype, c\'est comme mettre deux liquides identiques en apparence (de l\'eau et de '
+              'l\'alcool à 90°, tous deux transparents) dans des bouteilles de formes différentes, étiquetées '
+              'distinctement : chimiquement rien ne change dans le contenu, mais il devient impossible de les '
+              'confondre par erreur au moment de servir. Un alias de type, à l\'inverse, c\'est juste coller une '
+              'deuxième étiquette sur la MÊME bouteille : ça ne protège de rien, ça sert juste à s\'y retrouver plus vite.',
+          codeExample: const CodeExample(
+            caption: 'newtype, alias de type, et le type ! dans un match',
+            code:
+                '// newtype : Kilometres et Miles sont deux types distincts, non interchangeables\n'
+                'struct Kilometres(f64);\n'
+                'struct Miles(f64);\n'
+                '\n'
+                'fn afficher_distance(distance: Kilometres) {\n'
+                '    println!("{} km", distance.0);\n'
+                '}\n'
+                '\n'
+                '// alias de type : juste un raccourci, aucune verification supplementaire\n'
+                'type ResultatIo<T> = Result<T, std::io::Error>;\n'
+                '\n'
+                'fn lire_config() -> ResultatIo<String> {\n'
+                '    Ok(String::from("config chargee"))\n'
+                '}\n'
+                '\n'
+                '// le type ! (never) : le bras qui panique n\'a pas besoin de renvoyer un i32\n'
+                'fn valeur_ou_echec(entree: Option<i32>) -> i32 {\n'
+                '    match entree {\n'
+                '        Some(v) => v,\n'
+                '        None => panic!("aucune valeur fournie"),\n'
+                '    }\n'
+                '}\n'
+                '\n'
+                'fn main() {\n'
+                '    afficher_distance(Kilometres(42.0));\n'
+                '    // afficher_distance(Miles(42.0)); // ne compilerait pas : types distincts\n'
+                '\n'
+                '    println!("{:?}", lire_config());\n'
+                '    println!("{}", valeur_ou_echec(Some(10)));\n'
+                '}',
+            lineNotes: [
+              LineNote(
+                line: 2,
+                explanation: 'struct Kilometres(f64) est un newtype : distinct de Miles malgré une représentation identique.',
+              ),
+              LineNote(
+                line: 10,
+                explanation: 'type ResultatIo<T> est un simple alias : ResultatIo<String> et Result<String, io::Error> sont strictement le même type.',
+              ),
+              LineNote(
+                line: 20,
+                explanation: 'Le bras None => panic!(...) a le type !, qui se force vers i32, le type des autres bras.',
+              ),
+            ],
+          ),
+          keyPoints: const [
+            'struct Km(f64) (newtype) crée un type réellement distinct ; type Km = f64 (alias) ne crée qu\'un synonyme totalement interchangeable.',
+            'Le type ! (never) est le type des expressions qui ne rendent jamais la main (panic!, boucle infinie sans break) ; il se force vers n\'importe quel autre type attendu.',
+            'Un type dynamiquement dimensionné (str, dyn Trait) doit toujours être manipulé derrière un pointeur (&str, Box<dyn Trait>) ; ?Sized lève explicitement la contrainte Sized implicite.',
+          ],
+          warnings: const [
+            'Le pattern newtype et l\'alias de type se ressemblent syntaxiquement mais offrent des garanties '
+                'opposées : confondre les deux (utiliser un alias en pensant obtenir une vérification de type) supprime silencieusement la protection recherchée.',
+          ],
+          commonMistakes: const [
+            'Utiliser type Kilometres = f64; en pensant empêcher d\'additionner par erreur des kilomètres et des miles : un alias ne crée aucune barrière de type, il faut le pattern newtype pour cela.',
+            'Ajouter ?Sized par réflexe sur tous les génériques : ?Sized ne doit être ajouté que lorsque le générique doit explicitement accepter des types dynamiquement dimensionnés comme dyn Trait.',
+          ],
+          devTip:
+              'Dès qu\'une valeur numérique ou textuelle a une UNITÉ ou une SIGNIFICATION précise '
+              '(kilomètres, identifiant utilisateur, email validé), préférez un newtype à un alias : le '
+              'compilateur devient votre filet de sécurité contre les confusions.',
+          exerciseId: 'ex-l-18-3-3',
+          correction:
+              'struct Kilometres(f64) et struct Miles(f64) sont deux types distincts pour le compilateur '
+              'malgré une représentation mémoire identique (un seul f64) : afficher_distance(Kilometres(...)) '
+              'accepte un Kilometres mais refuserait un Miles, contrairement à un simple alias de type qui ne '
+              'créerait aucune distinction.',
+          summary: 'Le newtype crée un type distinct pour plus de sécurité, l\'alias de type est un simple raccourci, ! est le type des expressions sans retour, et les DST (str, dyn Trait) exigent toujours un pointeur.',
+        ),
+      ],
+    ),
   ],
 );

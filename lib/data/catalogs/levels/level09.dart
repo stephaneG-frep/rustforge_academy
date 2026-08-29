@@ -398,5 +398,199 @@ final level09 = LearningLevel(
         ),
       ],
     ),
+    Chapter(
+      id: 'n9-c3',
+      levelId: 'niveau-9',
+      title: 'Blocs impl et traits standards approfondis',
+      description: "Méthodes et fonctions associées dans un bloc impl, puis Display, Debug et Default en détail.",
+      lessons: [
+        Lesson(
+          id: 'l-9-3-1',
+          chapterId: 'n9-c3',
+          title: 'Le bloc impl : méthodes et fonctions associées',
+          objective: "Comprendre la différence entre méthodes (avec self) et fonctions associées (sans self), et organiser le comportement d'un type avec impl.",
+          estimatedMinutes: 7,
+          introduction:
+              "Un bloc impl regroupe le comportement propre à un type : ses méthodes et ses "
+              "fonctions associées, indépendamment de tout trait.",
+          explanation: const [
+            "`impl MonType { ... }` est un bloc d'implémentation « inhérent » (pas lié à un "
+                "trait) : il définit du comportement propre au type.",
+            "Deux catégories de fonctions cohabitent dans un impl : les méthodes, qui prennent "
+                "`&self`, `&mut self` ou `self` en premier paramètre et s'appellent avec la "
+                "syntaxe `valeur.methode()` ; et les fonctions associées, qui n'ont pas de self "
+                "et s'appellent avec `Type::fonction()`. Le constructeur conventionnel `new` est "
+                "une fonction associée typique.",
+            "On peut écrire plusieurs blocs `impl MonType { ... }` séparés pour le même type "
+                "(par exemple pour organiser le code) : Rust les fusionne à la compilation comme "
+                "s'il n'y en avait qu'un seul.",
+            "Les méthodes peuvent aussi être définies dans des blocs `impl Trait for Type` : "
+                "c'est la différence entre comportement inhérent (uniquement pour ce type précis) "
+                "et comportement de trait (partagé, appelable via une contrainte générique).",
+          ],
+          analogy:
+              "Un bloc impl, c'est la fiche technique attachée à un objet : les fonctions "
+              "associées sont les instructions de fabrication (« comment en construire un »), "
+              "les méthodes sont les actions qu'on peut faire une fois l'objet en main.",
+          codeExample: const CodeExample(
+            caption: 'Fonctions associées (constructeurs) et méthodes (&self, &mut self)',
+            code: 'struct Rectangle {\n'
+                '    largeur: f64,\n'
+                '    hauteur: f64,\n'
+                '}\n'
+                '\n'
+                'impl Rectangle {\n'
+                '    fn new(largeur: f64, hauteur: f64) -> Self {\n'
+                '        Rectangle { largeur, hauteur }\n'
+                '    }\n'
+                '\n'
+                '    fn carre(cote: f64) -> Self {\n'
+                '        Self::new(cote, cote)\n'
+                '    }\n'
+                '\n'
+                '    fn aire(&self) -> f64 {\n'
+                '        self.largeur * self.hauteur\n'
+                '    }\n'
+                '\n'
+                '    fn agrandir(&mut self, facteur: f64) {\n'
+                '        self.largeur *= facteur;\n'
+                '        self.hauteur *= facteur;\n'
+                '    }\n'
+                '}\n'
+                '\n'
+                'fn main() {\n'
+                '    let mut rect = Rectangle::new(4.0, 3.0);\n'
+                '    println!("Aire : {}", rect.aire());\n'
+                '\n'
+                '    rect.agrandir(2.0);\n'
+                '    println!("Nouvelle aire : {}", rect.aire());\n'
+                '\n'
+                '    let carre = Rectangle::carre(5.0);\n'
+                '    println!("Aire du carré : {}", carre.aire());\n'
+                '}',
+            lineNotes: [
+              LineNote(line: 7, explanation: "fn new(...) -> Self est une fonction associée : constructeur conventionnel, appelé Rectangle::new(...) sans instance préalable."),
+              LineNote(line: 11, explanation: "fn carre(...) est une autre fonction associée, qui réutilise Self::new pour ne pas dupliquer la logique de construction."),
+              LineNote(line: 15, explanation: "fn aire(&self) est une méthode en lecture seule : elle emprunte l'instance, appelée avec rect.aire()."),
+              LineNote(line: 19, explanation: "fn agrandir(&mut self, ...) exige un emprunt mutable : rect doit donc être déclaré mut pour pouvoir l'appeler."),
+            ],
+          ),
+          keyPoints: const [
+            "Une fonction associée (sans self) s'appelle Type::fonction() ; une méthode (avec self/&self/&mut self) s'appelle valeur.methode().",
+            "Plusieurs blocs impl MonType peuvent coexister pour le même type ; Rust les fusionne à la compilation.",
+            "Self (avec majuscule) désigne le type courant dans un impl ; self (minuscule) désigne l'instance courante dans une méthode.",
+          ],
+          warnings: const [
+            "Appeler une méthode nécessitant &mut self sur une variable non déclarée mut ne compile pas, même si le type possède bien la méthode.",
+          ],
+          commonMistakes: const [
+            "Écrire `fn new() -> Rectangle` au lieu de `fn new() -> Self` : les deux fonctionnent, mais Self reste correct même si le nom du type change plus tard.",
+            "Oublier le & devant self dans une méthode de lecture (`fn aire(self)` au lieu de `fn aire(&self)`), ce qui consommerait (déplacerait) l'instance au lieu de l'emprunter.",
+          ],
+          devTip:
+              "Nommez systématiquement vos constructeurs `new` par convention Rust, même si rien "
+              "n'oblige ce nom précis : c'est l'endroit où les autres développeurs (et vous-même "
+              "plus tard) chercheront en premier.",
+          exerciseId: 'ex-l-9-3-1',
+          correction:
+              "Une fonction associée n'a pas de paramètre self : on ne peut donc jamais l'appeler "
+              "via une instance (rect.new(...)), seulement via le type (Rectangle::new(...)).",
+          summary:
+              "Un bloc impl regroupe fonctions associées (Type::fonction(), sans self) et "
+              "méthodes (valeur.methode(), avec self) : c'est le cœur du comportement propre à "
+              "un type.",
+        ),
+        Lesson(
+          id: 'l-9-3-2',
+          chapterId: 'n9-c3',
+          title: 'Display, Debug et Default en détail',
+          objective: "Approfondir les trois traits standards Display, Debug et Default : quand les utiliser, comment les implémenter ou les dériver.",
+          estimatedMinutes: 8,
+          introduction:
+              "Display, Debug et Default sont trois traits omniprésents dans l'écosystème Rust, "
+              "chacun avec un rôle précis et complémentaire.",
+          explanation: const [
+            "Debug ({:?}) est pensé pour le développeur : on le dérive presque toujours avec "
+                "#[derive(Debug)], et il sert au débogage, aux logs, et aux tests (assert_eq! "
+                "l'utilise pour afficher un message clair en cas d'échec).",
+            "Display ({}) est pensé pour l'utilisateur final : il n'existe pas de "
+                "#[derive(Display)], car il n'y a pas de format « évident » par défaut. Il faut "
+                "l'implémenter manuellement via `impl fmt::Display for MonType` avec une méthode "
+                "`fmt` qui écrit dans un `Formatter` grâce à la macro `write!`.",
+            "Default fournit une valeur « par défaut » raisonnable via `MonType::default()`. Il "
+                "peut être dérivé si tous les champs implémentent eux-mêmes Default (valeurs "
+                "« zéro » : 0, chaîne vide...), ou implémenté manuellement pour choisir une valeur "
+                "par défaut plus pertinente métier.",
+            "Ces trois traits se combinent bien dans la pratique : une struct de configuration "
+                "typique dérive souvent Debug et Default, et implémente manuellement Display pour "
+                "un affichage utilisateur soigné.",
+          ],
+          analogy:
+              "Debug, c'est la fiche technique brute d'un produit, utile en atelier ; Display, "
+              "c'est l'étiquette présentée en vitrine, soignée pour le client ; Default, c'est le "
+              "réglage d'usine auquel on revient si on ne précise rien.",
+          codeExample: const CodeExample(
+            caption: 'Debug dérivé, Display et Default implémentés manuellement',
+            code: 'use std::fmt;\n'
+                '\n'
+                '#[derive(Debug)]\n'
+                'struct Temperature {\n'
+                '    celsius: f64,\n'
+                '}\n'
+                '\n'
+                'impl fmt::Display for Temperature {\n'
+                '    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {\n'
+                '        write!(f, "{:.1}°C", self.celsius)\n'
+                '    }\n'
+                '}\n'
+                '\n'
+                'impl Default for Temperature {\n'
+                '    fn default() -> Self {\n'
+                '        Temperature { celsius: 20.0 }\n'
+                '    }\n'
+                '}\n'
+                '\n'
+                'fn main() {\n'
+                '    let mesure = Temperature { celsius: 36.6 };\n'
+                '    println!("Debug : {:?}", mesure);\n'
+                '    println!("Display : {}", mesure);\n'
+                '\n'
+                '    let ambiante = Temperature::default();\n'
+                '    println!("Température par défaut : {}", ambiante);\n'
+                '}',
+            lineNotes: [
+              LineNote(line: 3, explanation: "#[derive(Debug)] génère automatiquement l'implémentation nécessaire pour afficher Temperature avec {:?}."),
+              LineNote(line: 8, explanation: "impl fmt::Display : aucun derive possible ici, il faut écrire soi-même le format d'affichage destiné à l'utilisateur final."),
+              LineNote(line: 15, explanation: "impl Default : la valeur par défaut choisie n'est pas 0.0 mais 20.0, une valeur métier explicite plutôt qu'une valeur « zéro »."),
+              LineNote(line: 23, explanation: "println! avec {} appelle Display (« 36.6°C ») là où {:?} à la ligne précédente aurait affiché la structure brute."),
+            ],
+          ),
+          keyPoints: const [
+            "Debug ({:?}) est pensé pour le développeur et se dérive presque toujours avec #[derive(Debug)].",
+            "Display ({}) est pensé pour l'utilisateur final et doit toujours être implémenté manuellement : il n'existe pas de #[derive(Display)].",
+            "Default fournit une valeur par défaut via Type::default() ; il peut être dérivé (valeurs zéro) ou implémenté manuellement pour un choix métier précis.",
+          ],
+          warnings: const [
+            "Oublier #[derive(Debug)] rend impossible tout usage de {:?}, y compris dans des macros de test comme assert_eq! qui en ont besoin pour afficher un message d'échec clair.",
+          ],
+          commonMistakes: const [
+            "Essayer d'utiliser #[derive(Display)] : cette macro n'existe pas dans la bibliothèque standard, contrairement à #[derive(Debug)].",
+            "Confondre #[derive(Default)] (valeurs « zéro » par champ) avec un impl Default manuel qui peut choisir des valeurs métier différentes, comme ici 20.0°C.",
+          ],
+          devTip:
+              "Dérivez Default automatiquement dès que les valeurs zéro par défaut ont un sens "
+              "métier ; sinon, n'hésitez pas à l'implémenter manuellement comme ici, c'est tout "
+              "aussi idiomatique et souvent plus clair qu'une valeur zéro arbitraire.",
+          exerciseId: 'ex-l-9-3-2',
+          correction:
+              "{} appelle Display, qui n'a jamais d'implémentation par défaut : il faut soit "
+              "l'implémenter manuellement, soit se rabattre sur #[derive(Debug)] et afficher avec "
+              "{:?} si un rendu de débogage suffit.",
+          summary:
+              "Debug se dérive pour le développeur, Display s'implémente à la main pour "
+              "l'utilisateur, et Default fournit une valeur de repli, dérivable ou personnalisée.",
+        ),
+      ],
+    ),
   ],
 );

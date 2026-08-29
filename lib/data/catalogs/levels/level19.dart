@@ -363,5 +363,134 @@ final level19 = LearningLevel(
         ),
       ],
     ),
+    Chapter(
+      id: 'n19-c4',
+      levelId: 'niveau-19',
+      title: 'Configuration et clean code',
+      description: 'Charger une configuration d\'application de façon robuste, et écrire du Rust lisible et idiomatique sur la durée.',
+      lessons: [
+        Lesson(
+          id: 'l-19-4-1',
+          chapterId: 'n19-c4',
+          title: 'Gérer la configuration d\'une application',
+          objective: 'Charger une configuration depuis un fichier et des variables d\'environnement, avec une hiérarchie de priorité claire.',
+          estimatedMinutes: 10,
+          introduction: 'Une application de production ne code jamais ses paramètres en dur : elle les charge depuis un fichier, des variables d\'environnement, ou les deux, selon un ordre de priorité défini.',
+          explanation: const [
+            'Externaliser la configuration permet de changer d\'environnement, développement, staging, production, sans recompiler, de ne jamais committer de secrets dans le code source, et de laisser l\'opérateur surcharger un paramètre sans toucher au binaire.',
+            'L\'approche typique en Rust consiste à définir une struct Config annotée avec serde::Deserialize, chargée depuis un fichier TOML, ou via le crate config qui fusionne plusieurs sources, fichier, variables d\'environnement, valeurs par défaut, selon un ordre de priorité explicite.',
+            'La hiérarchie de priorité usuelle va des valeurs par défaut codées en dur, vers le fichier de configuration, puis les variables d\'environnement, puis les arguments de ligne de commande : la source la plus spécifique et la plus proche de l\'exécution l\'emporte toujours sur la plus générale.',
+            'Valider ne se limite pas à désérialiser : il faut aussi vérifier les valeurs obtenues, un port dans une plage valide, une URL bien formée, dès le démarrage, pour échouer vite plutôt que de laisser une configuration invalide provoquer un bug plus tard, en profondeur du programme.',
+          ],
+          analogy: 'Charger une configuration en couches, c\'est comme préparer une valise avec un ordre de priorité : la tenue prévue par défaut, puis les ajustements du plan de voyage (le fichier), puis les changements de dernière minute annoncés juste avant de partir (les variables d\'environnement) : le dernier message l\'emporte toujours sur le plan initial.',
+          codeExample: const CodeExample(
+            caption: 'Charger une config avec valeurs par défaut, fichier et override par variable d\'environnement',
+            code: 'use serde::Deserialize;\n'
+                '\n'
+                '#[derive(Deserialize, Debug)]\n'
+                'struct AppConfig {\n'
+                '    #[serde(default = "port_par_defaut")]\n'
+                '    port: u16,\n'
+                '    hote: String,\n'
+                '}\n'
+                '\n'
+                'fn port_par_defaut() -> u16 {\n'
+                '    8080\n'
+                '}\n'
+                '\n'
+                'fn charger() -> Result<AppConfig, config::ConfigError> {\n'
+                '    let config = config::Config::builder()\n'
+                '        .add_source(config::File::with_name("config/default"))\n'
+                '        .add_source(config::Environment::with_prefix("APP"))\n'
+                '        .build()?;\n'
+                '\n'
+                '    config.try_deserialize()\n'
+                '}',
+            lineNotes: [
+              LineNote(line: 5, explanation: 'default = "port_par_defaut" fournit une valeur de repli si ni le fichier ni l\'environnement ne précisent le port.'),
+              LineNote(line: 16, explanation: 'Le fichier config/default (ex. default.toml) fournit les valeurs de base, versionnées avec le code.'),
+              LineNote(line: 17, explanation: 'Environment::with_prefix("APP") fait qu\'une variable APP_PORT=9090 écrase la valeur du fichier : les sources ajoutées en dernier ont la priorité la plus haute.'),
+              LineNote(line: 20, explanation: 'try_deserialize convertit la configuration fusionnée en AppConfig fortement typé, avec une erreur explicite si un champ obligatoire comme hote est manquant.'),
+            ],
+          ),
+          keyPoints: const [
+            'Externaliser la configuration permet de changer d\'environnement sans recompiler et d\'éviter de committer des secrets.',
+            'Une hiérarchie de sources, défauts puis fichier puis environnement puis ligne de commande, donne à l\'opérateur un contrôle fin sans toucher au code.',
+            'Valider la configuration au démarrage échoue vite plutôt que de laisser une valeur invalide provoquer un bug plus tard.',
+          ],
+          warnings: const [
+            'Ne jamais logger la configuration complète telle quelle si elle contient des secrets, mots de passe ou clés API : filtrez ou masquez ces champs avant tout affichage ou log.',
+          ],
+          commonMistakes: const [
+            'Coder des valeurs de configuration en dur directement dans le code, comme une URL de base de données ou un port, au lieu de les externaliser : chaque changement d\'environnement nécessite alors une recompilation complète.',
+          ],
+          devTip: 'Committez toujours un fichier config/default.toml contenant des valeurs de développement sûres dans le dépôt, et documentez les variables d\'environnement qui permettent de le surcharger en production : c\'est souvent la première chose qu\'un nouvel arrivant dans l\'équipe cherche.',
+          exerciseId: 'ex-l-19-4-1',
+          correction: 'L\'ordre de priorité croissant est : valeurs par défaut codées dans la struct, fichier config/default.toml versionné, variable d\'environnement APP_PORT, puis argument de ligne de commande --port, qui a toujours le dernier mot.',
+          summary: 'Une configuration robuste combine des valeurs par défaut sûres, un fichier versionné, et une surcharge par variables d\'environnement ou ligne de commande, validée dès le démarrage.',
+        ),
+        Lesson(
+          id: 'l-19-4-2',
+          chapterId: 'n19-c4',
+          title: 'Clean code en Rust : lisibilité et conventions idiomatiques',
+          objective: 'Appliquer des principes de clean code adaptés à Rust : nommage, fonctions courtes, types plutôt que primitifs bruts.',
+          estimatedMinutes: 9,
+          introduction: 'Un code Rust qui compile n\'est pas forcément un code Rust propre : la lisibilité à long terme dépend de conventions que le compilateur ne vérifie pas.',
+          explanation: const [
+            'Le nommage suit des conventions, snake_case pour fonctions et variables, PascalCase pour types et traits, SCREAMING_SNAKE_CASE pour constantes ; rustfmt et clippy signalent les écarts de forme, mais le sens des noms reste la responsabilité du développeur : un nom doit dire ce que fait le code, pas comment.',
+            'Des fonctions courtes à responsabilité unique sont préférables : une fonction de cent cinquante lignes avec six niveaux d\'indentation est un signal d\'alerte. Extraire des sous-fonctions nommées rend le code auto-documenté et testable indépendamment.',
+            'Préférer les types aux primitifs nus exprime mieux l\'intention : un enum StatutCommande avec des variantes nommées dit bien plus qu\'un i32 ou une chaîne magique, et le compilateur empêche par construction toute valeur invalide.',
+            'Éviter les booléens multiples en paramètres de fonction, ce qu\'on appelle le boolean trap, lève une ambiguïté fréquente à l\'appel : creer_utilisateur("Alice", true, false) ne dit pas lequel des deux booléens est admin. Un enum ou une struct nommée à la place lève l\'ambiguïté.',
+          ],
+          analogy: 'Le clean code en Rust, c\'est comme ranger un atelier : le compilateur garantit que les outils fonctionnent, mais rien ne l\'empêche de les laisser en vrac. Un atelier bien rangé, noms clairs, fonctions courtes, outils bien étiquetés, permet à n\'importe qui de retrouver ce qu\'il cherche six mois plus tard.',
+          codeExample: const CodeExample(
+            caption: 'Remplacer des booléens ambigus par un type explicite',
+            code: '// Avant : creer_utilisateur("Alice", true, false) - admin ou actif ?\n'
+                'fn ancienne_version(nom: &str, admin: bool, actif: bool) {\n'
+                '    println!("{nom} admin={admin} actif={actif}");\n'
+                '}\n'
+                '\n'
+                'enum Role {\n'
+                '    Standard,\n'
+                '    Administrateur,\n'
+                '}\n'
+                '\n'
+                'enum Statut {\n'
+                '    Actif,\n'
+                '    Suspendu,\n'
+                '}\n'
+                '\n'
+                '// Après : l\'appel devient auto-documenté\n'
+                'fn creer_utilisateur(nom: &str, role: Role, statut: Statut) {\n'
+                '    match (role, statut) {\n'
+                '        (Role::Administrateur, Statut::Actif) => println!("{nom}: admin actif"),\n'
+                '        _ => println!("{nom}: autre profil"),\n'
+                '    }\n'
+                '}',
+            lineNotes: [
+              LineNote(line: 2, explanation: 'ancienne_version("Alice", true, false) est ambigu à la lecture de l\'appel : impossible de savoir sans consulter la signature lequel des deux booléens est admin.'),
+              LineNote(line: 6, explanation: 'Role exprime un choix fermé et nommé : Administrateur est plus explicite que admin: bool = true.'),
+              LineNote(line: 17, explanation: 'La nouvelle signature rend l\'appel auto-documenté : creer_utilisateur("Alice", Role::Administrateur, Statut::Actif) se lit sans ambiguïté, sans consulter la déclaration de la fonction.'),
+              LineNote(line: 18, explanation: 'Le match exhaustif sur (role, statut) garantit, à la compilation, que tous les cas sont couverts.'),
+            ],
+          ),
+          keyPoints: const [
+            'Un nom doit exprimer l\'intention, ce que fait le code, pas les détails d\'implémentation.',
+            'Des fonctions courtes à responsabilité unique sont plus lisibles, plus testables et plus faciles à revoir.',
+            'Remplacer des booléens ou des primitifs nus par des enums ou des types dédiés lève les ambiguïtés à l\'appel et empêche des états invalides.',
+          ],
+          warnings: const [
+            'Le clean code n\'est pas un objectif en soi : sur-découper une fonction simple en dix sous-fonctions d\'une ligne peut nuire à la lisibilité autant qu\'une fonction trop longue. L\'équilibre compte plus que la règle absolue.',
+          ],
+          commonMistakes: const [
+            'Enchaîner plusieurs paramètres bool ou String dans une signature de fonction publique : à l\'appel, rien ne distingue visuellement leur rôle, ce qui multiplie les erreurs d\'inversion de paramètres.',
+          ],
+          devTip: 'Lors d\'une revue de code, si vous devez relire la signature d\'une fonction pour comprendre un appel qui l\'utilise, c\'est un signal que le nommage ou les types utilisés méritent d\'être retravaillés.',
+          exerciseId: 'ex-l-19-4-2',
+          correction: 'fn planifier(tache: &str, priorite: Priorite, frequence: Frequence) élimine le boolean trap : chaque argument devient explicite à l\'appel, contrairement à un tuple (bool, bool) ou à des flags: u8 qui restent tout aussi ambigus ou illisibles.',
+          summary: 'Le clean code en Rust s\'appuie sur des noms qui expriment l\'intention, des fonctions courtes, et des types qui remplacent les primitifs et les booléens ambigus.',
+        ),
+      ],
+    ),
   ],
 );

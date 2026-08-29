@@ -369,5 +369,209 @@ fn main() {
         ),
       ],
     ),
+    Chapter(
+      id: 'n4-c3',
+      levelId: 'niveau-4',
+      title: 'Aller plus loin avec les fonctions et les modules',
+      description: 'Retour anticipé, valeurs multiples, visibilité restreinte et regroupement des imports.',
+      lessons: [
+        Lesson(
+          id: 'l-4-3-1',
+          chapterId: 'n4-c3',
+          title: 'Retour multiple et sortie anticipée d\'une fonction',
+          objective: 'Renvoyer plusieurs valeurs depuis une fonction grâce à un tuple, et sortir tôt d\'une fonction avec return dans une clause de garde.',
+          estimatedMinutes: 7,
+          introduction:
+              'Une fonction peut renvoyer plusieurs valeurs à la fois via un tuple, et return '
+              'permet de sortir immédiatement d\'une fonction avant sa dernière ligne, typiquement '
+              'pour traiter des cas particuliers en premier.',
+          explanation: const [
+            'Pour renvoyer plusieurs valeurs, on utilise un tuple comme type de retour : fn '
+                'min_max(nombres: &[i32]) -> (i32, i32) { ... }. À l\'appel, on récupère le tuple '
+                'entier ou on le déstructure directement : let (min, max) = min_max(&valeurs);.',
+            'return permet de sortir immédiatement d\'une fonction, à n\'importe quel endroit de '
+                'son corps, sans attendre la dernière ligne. C\'est très utile pour les « clauses '
+                'de garde » : traiter d\'abord les cas limites ou invalides en tout début de '
+                'fonction, avec un return, pour que le reste du corps se concentre sur le cas '
+                'normal sans imbrication de if.',
+            'Cette approche (guard clause) rend le code plus plat et plus lisible qu\'une pyramide '
+                'de if/else imbriqués : au lieu de if condition_ok { ... beaucoup de code ... } '
+                'else { return erreur; }, on écrit if !condition_ok { return erreur; } suivi '
+                'directement du code normal, sans indentation supplémentaire.',
+            'Combiner tuple de retour et sortie anticipée est courant : une fonction peut par '
+                'exemple vérifier une entrée invalide et renvoyer immédiatement une valeur par '
+                'défaut, avant de calculer normalement le tuple attendu dans le cas général.',
+          ],
+          analogy:
+              'Un tuple de retour est comme un plateau-repas qui contient plusieurs compartiments '
+              'remplis en une seule fois, plutôt que de faire plusieurs allers-retours en cuisine. '
+              'Une clause de garde avec return, c\'est un videur qui règle d\'abord les cas '
+              'simples à l\'entrée (pas de billet -> refus immédiat) avant de laisser le reste du '
+              'processus se dérouler normalement, sans avoir à vérifier le billet à chaque étape suivante.',
+          codeExample: const CodeExample(
+            caption: 'Tuple de retour et sortie anticipée avec return',
+            code: '''fn min_max(nombres: &[i32]) -> Option<(i32, i32)> {
+    if nombres.is_empty() {
+        return None;
+    }
+
+    let mut min = nombres[0];
+    let mut max = nombres[0];
+
+    for &n in nombres {
+        if n < min {
+            min = n;
+        }
+        if n > max {
+            max = n;
+        }
+    }
+
+    Some((min, max))
+}
+
+fn main() {
+    let valeurs = [4, 8, 1, 9, 3];
+    if let Some((min, max)) = min_max(&valeurs) {
+        println!("min: {}, max: {}", min, max);
+    }
+}''',
+            lineNotes: [
+              LineNote(line: 1, explanation: 'Le type de retour Option<(i32, i32)> combine un tuple (deux valeurs) et une Option (cas d\'échec possible).'),
+              LineNote(line: 3, explanation: 'return None; sort immédiatement de la fonction : c\'est une clause de garde pour le cas d\'un tableau vide.'),
+              LineNote(line: 18, explanation: 'Some((min, max)) est la dernière expression : le tuple (min, max) est renvoyé, enveloppé dans Some.'),
+              LineNote(line: 23, explanation: 'if let déstructure directement le tuple à l\'intérieur du Some renvoyé par la fonction.'),
+            ],
+          ),
+          keyPoints: const [
+            'Un tuple comme type de retour permet de renvoyer plusieurs valeurs en un seul appel de fonction.',
+            'return permet de sortir tôt d\'une fonction, typiquement pour traiter en premier les cas limites (clause de garde).',
+            'Une clause de garde en début de fonction évite d\'imbriquer tout le code normal dans un bloc if.',
+          ],
+          warnings: const [
+            'Sans la vérification nombres.is_empty() en tout début de fonction, accéder à '
+                'nombres[0] sur un tableau vide provoquerait une panique à l\'exécution.',
+          ],
+          commonMistakes: const [
+            'Écrire toute la logique normale à l\'intérieur d\'un if condition_ok { ... } sans '
+                'else, plutôt que d\'utiliser une clause de garde avec return, ce qui ajoute un '
+                'niveau d\'indentation inutile.',
+            'Oublier que return dans une fonction dont le type de retour est Option<...> doit '
+                'renvoyer une valeur de ce type précis (return None; et non return; seul).',
+          ],
+          devTip:
+              'Réservez return aux sorties anticipées (clauses de garde, cas d\'erreur) et laissez '
+              'le retour implicite (dernière expression sans point-virgule) gérer le cas normal en '
+              'fin de fonction : cette convention rend immédiatement visible, à la lecture, où sont '
+              'les cas particuliers.',
+          exerciseId: 'ex-l-4-3-1',
+          correction:
+              'Il fallait ajouter une clause de garde if nombres.is_empty() { return None; } tout '
+              'au début de la fonction, avant toute utilisation de nombres[0], pour éviter la '
+              'panique sur un tableau vide tout en conservant un code normal non imbriqué pour le cas général.',
+          summary:
+              'Un tuple en type de retour permet de renvoyer plusieurs valeurs à la fois ; return, '
+              'utilisé en clause de garde, permet de sortir tôt d\'une fonction pour traiter les '
+              'cas particuliers sans imbriquer le reste du code.',
+        ),
+        Lesson(
+          id: 'l-4-3-2',
+          chapterId: 'n4-c3',
+          title: 'Visibilité restreinte et regroupement des imports',
+          objective: 'Affiner la visibilité d\'un élément avec pub(crate), et regrouper plusieurs imports d\'un même module avec use.',
+          estimatedMinutes: 7,
+          introduction:
+              'Au-delà de pub et privé, Rust permet des niveaux de visibilité intermédiaires, et '
+              'use propose une syntaxe groupée pour importer plusieurs éléments d\'un même chemin '
+              'en une seule ligne.',
+          explanation: const [
+            'pub seul rend un élément visible depuis n\'importe où, y compris depuis l\'extérieur '
+                'du crate (si le module racine est aussi exposé). pub(crate) restreint la '
+                'visibilité à l\'intérieur du crate courant uniquement : utile pour une fonction '
+                'utilitaire interne, utilisable par plusieurs modules du même projet, mais qu\'on '
+                'ne veut pas exposer comme faisant partie de l\'API publique d\'une bibliothèque.',
+            'Il existe aussi pub(super), qui rend un élément visible uniquement depuis le module '
+                'parent direct, et pub(in chemin), qui restreint la visibilité à un module précis '
+                'et ses descendants. Ces nuances permettent de construire une API avec plusieurs '
+                'cercles de confiance, plutôt qu\'un simple choix binaire public/privé.',
+            'Quand on importe plusieurs éléments d\'un même module, on peut les regrouper avec des '
+                'accolades plutôt que d\'écrire un use par ligne : use '
+                'mathematiques::{addition, soustraction, avance::carre};. On peut aussi renommer '
+                'un import avec as, utile en cas de conflit de nom entre deux modules : use '
+                'mathematiques::addition as add_math;.',
+            'Ces outils de visibilité et d\'import ne changent rien au comportement du programme : '
+                'ils documentent et contrôlent l\'intention architecturale du code, ce qui devient '
+                'précieux à mesure qu\'un projet grossit et qu\'on souhaite protéger certaines '
+                'parties internes contre une utilisation non prévue depuis l\'extérieur.',
+          ],
+          analogy:
+              'pub est une porte d\'entrée ouverte à tout le monde, pub(crate) est un badge '
+              'd\'accès valable uniquement à l\'intérieur du bâtiment (le crate), et pub(super) '
+              'est une clé qui n\'ouvre que le bureau juste au-dessus. use groupé, c\'est demander '
+              'plusieurs documents au même guichet en une seule requête plutôt que de faire la '
+              'queue plusieurs fois.',
+          codeExample: const CodeExample(
+            caption: 'pub(crate) et import groupé avec use',
+            code: '''mod mathematiques {
+    pub fn addition(a: i32, b: i32) -> i32 {
+        a + b
+    }
+
+    pub(crate) fn verification_interne(a: i32) -> bool {
+        a >= 0
+    }
+
+    pub mod avance {
+        pub fn carre(x: i32) -> i32 {
+            x * x
+        }
+    }
+}
+
+use mathematiques::{addition, avance::carre};
+
+fn main() {
+    println!("addition : {}", addition(2, 3));
+    println!("carre : {}", carre(4));
+    println!("verification : {}", mathematiques::verification_interne(5));
+}''',
+            lineNotes: [
+              LineNote(line: 6, explanation: 'pub(crate) rend la fonction visible dans tout le crate, mais pas depuis un autre crate qui dépendrait de celui-ci.'),
+              LineNote(line: 17, explanation: 'use groupé avec { } importe addition et avance::carre en une seule instruction.'),
+              LineNote(line: 22, explanation: 'verification_interne reste accessible ici car main() fait partie du même crate.'),
+            ],
+          ),
+          keyPoints: const [
+            'pub(crate) rend un élément visible dans tout le crate courant, sans l\'exposer comme API publique à l\'extérieur.',
+            'pub(super) restreint la visibilité au module parent direct ; pub(in chemin) cible un module précis.',
+            'use mathematiques::{a, b}; regroupe plusieurs imports d\'un même chemin en une seule ligne.',
+          ],
+          warnings: const [
+            'pub(crate) n\'a de sens que dans un crate bibliothèque destiné à être utilisé par '
+                'd\'autres crates : dans un simple crate binaire autonome, pub et pub(crate) se '
+                'comportent souvent de façon équivalente du point de vue de l\'utilisateur final.',
+          ],
+          commonMistakes: const [
+            'Rendre tout pub par habitude, sans envisager pub(crate) pour les éléments réellement '
+                'internes au projet mais partagés entre plusieurs de ses modules.',
+            'Écrire plusieurs lignes use répétant le même préfixe de chemin (use m::a; use m::b;) '
+                'au lieu de les regrouper avec use m::{a, b};.',
+          ],
+          devTip:
+              'Dans une bibliothèque destinée à être publiée, passez régulièrement en revue vos '
+              'pub : chaque élément public devient un engagement de compatibilité envers vos '
+              'utilisateurs, alors que pub(crate) reste librement modifiable en interne.',
+          exerciseId: 'ex-l-4-3-2',
+          correction:
+              'verification_interne est déclarée pub(crate) et non pub : elle reste donc appelable '
+              'depuis n\'importe quel module du même crate (comme main), mais serait inaccessible '
+              'depuis un autre crate qui dépendrait de celui-ci en tant que bibliothèque.',
+          summary:
+              'pub(crate), pub(super) et pub(in chemin) offrent des niveaux de visibilité '
+              'intermédiaires entre public et privé, tandis que use { } regroupe plusieurs imports '
+              'd\'un même module en une seule instruction.',
+        ),
+      ],
+    ),
   ],
 );

@@ -74,6 +74,22 @@ final exercisesLevel05 = <Exercise>[
         'Le borrow checker interdit qu\'une référence mutable et une référence immutable de la même donnée coexistent tant que l\'une des deux est encore utilisée. Ici, `println!` utilise `lecture` APRÈS la création de `ecriture` : les deux emprunts se chevauchent, ce qui est interdit. La correction consiste à afficher `lecture` avant de créer `ecriture` (par exemple avec deux println! séparés), ou à ne créer `ecriture` qu\'après la dernière utilisation de `lecture`. Ce n\'est pas une erreur de logique métier, mais une contrainte de sécurité mémoire imposée à la compilation.',
   ),
   Exercise(
+    id: 'ex-l-5-2-3',
+    type: ExerciseType.trouverErreur,
+    levelId: 'niveau-5',
+    title: 'Repérer une dangling reference',
+    prompt: 'Pourquoi cette fonction ne compile-t-elle pas ? Identifiez précisément le problème.',
+    codeSnippet: 'fn cree_dangling() -> &String {\n'
+        '    let local = String::from("cuivre");\n'
+        '    &local\n'
+        '}',
+    correctAnswer:
+        'local est une variable locale détruite à la fin de la fonction : retourner &local créerait une référence vers une mémoire déjà libérée.',
+    explanation: 'local sort du scope à la fin de la fonction ; la référence retournée pointerait vers une donnée qui n\'existe plus.',
+    detailedCorrection:
+        'local est créée à l\'intérieur de cree_dangling et son scope se termine à la fermeture de la fonction. La ligne &local tente de retourner une référence vers cette donnée, qui sera détruite immédiatement après. C\'est exactement la définition d\'une dangling reference, et Rust la refuse à la compilation avec une erreur de lifetime. Pour corriger, il faudrait retourner la String elle-même (type de retour String, propriété transférée à l\'appelant) plutôt qu\'une référence &String.',
+  ),
+  Exercise(
     id: 'ex-l-5-3-1',
     type: ExerciseType.completerCode,
     levelId: 'niveau-5',

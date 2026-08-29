@@ -289,6 +289,84 @@ final level10 = LearningLevel(
               "vie est 'static, ce qui correspond exactement au type de retour annoncé.",
           summary: "'static signifie « valide pour toute la durée du programme » — à ne pas utiliser par réflexe.",
         ),
+        Lesson(
+          id: 'l-10-2-3',
+          chapterId: 'n10-c2',
+          title: 'Plusieurs références, plusieurs lifetimes',
+          objective: "Savoir quand utiliser plusieurs paramètres de lifetime distincts (<'a, 'b>) plutôt qu'un seul.",
+          estimatedMinutes: 10,
+          introduction:
+              "Toutes les références d'une fonction n'ont pas forcément besoin de partager le même "
+              "lifetime : on peut en déclarer plusieurs, indépendants, quand leurs durées de vie réelles "
+              "n'ont pas de lien entre elles.",
+          explanation: const [
+            "Dans la leçon sur plus_long, x et y partageaient le même paramètre 'a car le résultat "
+                "pouvait être l'un OU l'autre : leur durée de vie devait donc être liée. Ce n'est pas "
+                "toujours le cas : si une fonction retourne une référence dérivée d'UN SEUL des "
+                "paramètres, les autres paramètres peuvent avoir un lifetime totalement indépendant.",
+            "Exemple : `fn premier<'a, 'b>(x: &'a str, y: &'b str) -> &'a str` déclare deux lifetimes "
+                "distincts. Le retour est explicitement lié à 'a (donc à x) ; y peut avoir n'importe quelle "
+                "durée de vie, plus courte ou plus longue que x, sans que cela ne pose de problème.",
+            "Utiliser un seul 'a partout par réflexe, même quand ce n'est pas nécessaire, sur-contraint "
+                "inutilement la fonction : cela obligerait l'appelant à garantir que TOUTES les données "
+                "vivent aussi longtemps que la plus contrainte d'entre elles, même celles qui n'apparaissent "
+                "pas dans le résultat.",
+            "Règle pratique : ne reliez deux paramètres avec le même lifetime que si le compilateur "
+                "l'exige réellement (parce que le résultat pourrait dépendre des deux). Sinon, préférez "
+                "des lifetimes séparés, plus permissifs pour l'appelant.",
+          ],
+          analogy:
+              "C'est comme deux contrats de location indépendants pour deux appartements différents : "
+              "le fait que l'un se termine avant l'autre n'a aucune importance, sauf si un même "
+              "engagement (le résultat retourné) dépend spécifiquement de l'un des deux.",
+          codeExample: const CodeExample(
+            caption: 'Deux lifetimes indépendants : y peut vivre moins longtemps que x',
+            code: "fn premier<'a, 'b>(x: &'a str, y: &'b str) -> &'a str {\n"
+                '    println!("y (ignoré dans le résultat) : {}", y);\n'
+                '    x\n'
+                '}\n'
+                '\n'
+                'fn main() {\n'
+                '    let x = String::from("cuivre");\n'
+                '    let resultat;\n'
+                '    {\n'
+                '        let y = String::from("temporaire");\n'
+                '        resultat = premier(&x, &y); // y peut être plus court que x\n'
+                '    } // y est détruit ici, mais resultat ne dépend que de x\n'
+                '    println!("{}", resultat);\n'
+                '}',
+            lineNotes: [
+              LineNote(line: 1, explanation: "<'a, 'b> : deux lifetimes déclarés séparément."),
+              LineNote(line: 1, explanation: "Le retour n'est lié qu'à 'a (donc à x), pas à 'b."),
+              LineNote(line: 11, explanation: "y peut avoir une durée de vie plus courte que x sans provoquer d'erreur."),
+            ],
+          ),
+          diagram:
+              "fn premier<'a, 'b>(x: &'a str, y: &'b str) -> &'a str\n"
+              "                    └───┬───┘  └───┬───┘      └─┬─┘\n"
+              "              doit vivre 'a   doit vivre 'b   lié à 'a uniquement\n"
+              "              (indépendant de 'b)",
+          keyPoints: const [
+            "Plusieurs paramètres de lifetime (<'a, 'b>) sont possibles quand leurs durées de vie sont réellement indépendantes.",
+            "Ne reliez deux références au même lifetime que si le résultat peut dépendre des deux.",
+            "Un lifetime unique partout, par réflexe, sur-contraint inutilement l'appelant.",
+          ],
+          warnings: const [
+            "Le compilateur ne devine pas votre intention : si vous utilisez 'a partout par erreur, "
+                "il appliquera la contrainte la plus stricte même si elle n'est pas nécessaire.",
+          ],
+          commonMistakes: const [
+            "Donner le même nom de lifetime à deux paramètres par habitude, sans se demander si le résultat dépend vraiment des deux.",
+          ],
+          devTip:
+              "Demandez-vous, pour chaque référence en paramètre : « apparaît-elle, directement ou "
+              "indirectement, dans le type de retour ? » Si non, elle peut souvent recevoir son propre lifetime.",
+          exerciseId: 'ex-l-10-2-3',
+          correction:
+              "Le retour est annoté &'a str : il ne dépend que de x. y, annoté &'b str, peut donc avoir "
+              "une durée de vie plus courte que x sans provoquer d'erreur de compilation.",
+          summary: "Des lifetimes séparés (<'a, 'b>) évitent de sur-contraindre une fonction quand les durées de vie des paramètres sont réellement indépendantes.",
+        ),
       ],
     ),
   ],

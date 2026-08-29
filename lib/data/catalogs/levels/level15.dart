@@ -364,5 +364,191 @@ final level15 = LearningLevel(
         ),
       ],
     ),
+    Chapter(
+      id: 'n15-c3',
+      levelId: 'niveau-15',
+      title: "std::fs et std::env approfondis",
+      description:
+          "Explorer un dossier et gérer ses fichiers avec std::fs, puis découvrir le processus "
+          "courant avec std::env au-delà des arguments et des variables.",
+      lessons: [
+        Lesson(
+          id: 'l-15-3-1',
+          chapterId: 'n15-c3',
+          title: "Explorer et gérer le système de fichiers avec std::fs",
+          objective: "Savoir lister le contenu d'un dossier, consulter les métadonnées d'une entrée, et connaître les fonctions pour supprimer, copier ou renommer des fichiers.",
+          estimatedMinutes: 8,
+          introduction:
+              "std::fs va bien au-delà de la lecture et de l'écriture d'un seul fichier : il "
+              "permet aussi de lister, inspecter, copier ou supprimer des fichiers.",
+          explanation: const [
+            "std::fs va bien au-delà de la simple lecture/écriture d'un fichier : fs::read_dir "
+                "permet de lister le contenu d'un dossier, metadata() donne des informations comme "
+                "la taille ou le type (fichier/dossier/lien symbolique), et fs::remove_file, "
+                "fs::remove_dir_all, fs::copy ou fs::rename permettent respectivement de supprimer, "
+                "copier ou déplacer/renommer des fichiers.",
+            "fs::read_dir(chemin) retourne un Result<ReadDir>, où ReadDir est un itérateur "
+                "produisant des Result<DirEntry> : chaque entrée peut elle-même échouer à être lue "
+                "(permissions, entrée supprimée entre-temps), d'où le double niveau de Result à "
+                "gérer.",
+            "DirEntry expose file_name() (le nom, sous forme d'OsString, potentiellement non-UTF-8 "
+                "sur certains systèmes) et metadata(), qui retourne des informations comme is_dir(), "
+                "is_file(), ou len() (taille en octets pour un fichier).",
+            "Contrairement à un langage à garbage collector, aucune de ces opérations n'est "
+                "automatiquement journalisée ou réversible : fs::remove_file supprime immédiatement "
+                "et définitivement, sans corbeille, il faut donc être particulièrement prudent avec "
+                "ces fonctions dans du code qui manipule des chemins fournis par l'utilisateur.",
+          ],
+          analogy:
+              "std::fs, c'est la boîte à outils complète du gestionnaire de fichiers : read_dir "
+              "ouvre le tiroir et liste ce qu'il contient, metadata consulte la fiche technique de "
+              "chaque objet, et remove_file/copy/rename permettent de les jeter, dupliquer ou "
+              "renommer.",
+          codeExample: const CodeExample(
+            caption: "Lister le contenu d'un dossier avec son type",
+            code: 'use std::fs;\n'
+                '\n'
+                'fn main() -> std::io::Result<()> {\n'
+                '    for entree in fs::read_dir(".")? {\n'
+                '        let entree = entree?;\n'
+                '        let metadonnees = entree.metadata()?;\n'
+                '        let type_fichier = if metadonnees.is_dir() { "dossier" } else { "fichier" };\n'
+                '        println!("{} ({})", entree.file_name().to_string_lossy(), type_fichier);\n'
+                '    }\n'
+                '\n'
+                '    Ok(())\n'
+                '}',
+            lineNotes: [
+              LineNote(line: 4, explanation: "fs::read_dir(\".\")? liste les entrées du dossier courant sous forme d'un itérateur de Result<DirEntry>."),
+              LineNote(line: 5, explanation: "Chaque entree est elle-même un Result à déballer avec ?, car sa lecture individuelle peut échouer."),
+              LineNote(line: 6, explanation: "entree.metadata() retourne un Result<Metadata>, qui expose notamment is_dir() et is_file()."),
+              LineNote(line: 8, explanation: "file_name() retourne un OsString ; to_string_lossy() le convertit en texte affichable."),
+            ],
+          ),
+          keyPoints: const [
+            "fs::read_dir liste le contenu d'un dossier sous forme d'un itérateur de "
+                "Result<DirEntry>.",
+            "entree.metadata() donne accès à is_dir(), is_file(), len() et d'autres informations "
+                "sur chaque entrée.",
+            "fs::remove_file, fs::copy et fs::rename permettent respectivement de supprimer, "
+                "copier et déplacer/renommer un fichier.",
+          ],
+          warnings: const [
+            "fs::remove_file (et fs::remove_dir_all) supprime immédiatement et définitivement, "
+                "sans corbeille : à utiliser avec une extrême prudence, surtout sur des chemins "
+                "fournis par l'utilisateur.",
+            "file_name() retourne un OsString, pas une String : to_string_lossy() peut remplacer "
+                "des caractères invalides, ce qui convient pour l'affichage mais peut faire perdre "
+                "de l'information exacte sur le nom réel.",
+          ],
+          commonMistakes: const [
+            "Oublier de gérer l'échec possible de chaque entree : le for entree in "
+                "fs::read_dir(...)? donne des Result<DirEntry>, pas des DirEntry directement.",
+            "Utiliser fs::remove_dir_all sur un chemin non vérifié venant d'une entrée utilisateur, "
+                "risquant de supprimer bien plus que prévu.",
+          ],
+          devTip:
+              "Pour parcourir récursivement une arborescence complète de dossiers, la crate "
+              "externe walkdir simplifie énormément le code par rapport à un fs::read_dir manuel "
+              "et récursif.",
+          exerciseId: 'ex-l-15-3-1',
+          correction:
+              "fs::read_dir(\".\")? liste les entrées du dossier courant ; chaque entree (elle-même "
+              "un Result à déballer avec ?) fournit son nom via file_name() et son type via "
+              "metadata().is_dir(), ce qui permet d'afficher pour chacune si c'est un dossier ou "
+              "un fichier.",
+          summary:
+              "std::fs offre bien plus que lire/écrire un fichier : read_dir liste un dossier, "
+              "metadata décrit chaque entrée, et remove_file/copy/rename permettent de gérer le "
+              "système de fichiers.",
+        ),
+        Lesson(
+          id: 'l-15-3-2',
+          chapterId: 'n15-c3',
+          title: "std::env au-delà des arguments et des variables",
+          objective: "Connaître current_dir, current_exe et temp_dir pour situer le processus et son environnement d'exécution.",
+          estimatedMinutes: 6,
+          introduction:
+              "std::env expose aussi des informations sur le processus lui-même : son dossier de "
+              "travail, son exécutable, et le dossier temporaire du système.",
+          explanation: const [
+            "Au-delà de args() et var(), le module std::env expose d'autres informations utiles "
+                "sur le processus et son environnement d'exécution.",
+            "env::current_dir() retourne le dossier de travail courant, sous la forme d'un "
+                "Result<PathBuf, io::Error> (cela peut échouer si le dossier a été supprimé pendant "
+                "l'exécution), tandis que env::current_exe() retourne le chemin vers le binaire "
+                "actuellement en cours d'exécution, également faillible selon la plateforme.",
+            "env::temp_dir() retourne le dossier temporaire du système (/tmp sur Linux/macOS, "
+                "%TEMP% sur Windows) : contrairement aux deux précédentes, cette fonction ne "
+                "retourne pas de Result, car elle fournit toujours une valeur par défaut "
+                "raisonnable même en cas d'incertitude.",
+            "Ces fonctions sont particulièrement utiles pour des outils en ligne de commande : "
+                "retrouver où l'on se trouve (current_dir), où se trouve l'exécutable lui-même pour "
+                "localiser des ressources associées (current_exe), ou où écrire des fichiers "
+                "temporaires sans polluer le dossier de travail de l'utilisateur (temp_dir).",
+          ],
+          analogy:
+              "Si env::var lit un post-it particulier sur le bureau du processus, current_dir, "
+              "current_exe et temp_dir répondent à des questions différentes : où suis-je "
+              "(current_dir), qui suis-je et d'où je viens (current_exe), et où puis-je ranger des "
+              "affaires temporaires sans déranger personne (temp_dir).",
+          codeExample: const CodeExample(
+            caption: "Situer le processus courant",
+            code: 'use std::env;\n'
+                '\n'
+                'fn main() -> std::io::Result<()> {\n'
+                '    let dossier_courant = env::current_dir()?;\n'
+                '    println!("Dossier courant : {}", dossier_courant.display());\n'
+                '\n'
+                '    if let Ok(chemin_exe) = env::current_exe() {\n'
+                '        println!("Exécutable : {}", chemin_exe.display());\n'
+                '    }\n'
+                '\n'
+                '    println!("Dossier temporaire : {}", env::temp_dir().display());\n'
+                '\n'
+                '    Ok(())\n'
+                '}',
+            lineNotes: [
+              LineNote(line: 4, explanation: "env::current_dir() retourne un Result<PathBuf> propagé ici avec ?."),
+              LineNote(line: 7, explanation: "env::current_exe() est également faillible ; if let Ok(..) ignore l'échec sans interrompre le programme."),
+              LineNote(line: 11, explanation: "env::temp_dir() ne retourne pas de Result : une valeur par défaut est toujours fournie."),
+            ],
+          ),
+          keyPoints: const [
+            "env::current_dir() retourne le dossier de travail courant, sous la forme d'un "
+                "Result<PathBuf, io::Error>.",
+            "env::current_exe() retourne le chemin de l'exécutable en cours, également faillible.",
+            "env::temp_dir() retourne le dossier temporaire du système, sans Result.",
+          ],
+          warnings: const [
+            "current_dir() peut échouer si le dossier de travail courant a été supprimé ou n'est "
+                "plus accessible pendant l'exécution du programme.",
+            "current_exe() n'est pas garanti fiable à 100% sur toutes les plateformes (liens "
+                "symboliques, conteneurs) : ne vous en servez pas pour des décisions de sécurité "
+                "critiques.",
+          ],
+          commonMistakes: const [
+            "Confondre current_dir() (dossier de travail courant, souvent celui d'où la commande a "
+                "été lancée) avec l'emplacement du fichier source ou de l'exécutable.",
+            "Oublier de gérer l'échec possible de current_dir() et current_exe() avec un .unwrap() "
+                "hâtif, alors qu'un ? ou un match reste plus robuste.",
+          ],
+          devTip:
+              "Pour localiser des fichiers de configuration ou de cache de façon portable, "
+              "préférez la crate externe dirs à une construction manuelle de chemins autour de "
+              "current_dir().",
+          exerciseId: 'ex-l-15-3-2',
+          correction:
+              "env::current_dir()? récupère le dossier de travail courant (propagé via ?), "
+              "env::current_exe() est géré avec if let Ok car son échec ne doit pas interrompre le "
+              "programme, et env::temp_dir() est utilisée directement puisqu'elle ne retourne pas "
+              "de Result.",
+          summary:
+              "std::env offre aussi current_dir(), current_exe() et temp_dir() pour situer le "
+              "processus et son environnement, au-delà des seuls arguments et variables "
+              "d'environnement.",
+        ),
+      ],
+    ),
   ],
 );

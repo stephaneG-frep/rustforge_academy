@@ -339,5 +339,178 @@ final level11 = LearningLevel(
         ),
       ],
     ),
+    Chapter(
+      id: 'n11-c3',
+      levelId: 'niveau-11',
+      title: "Construire et enchaîner ses propres itérateurs",
+      description: "Implémenter le trait Iterator pour un type maison, puis enrichir les chaînes avec take, skip, rev et chain.",
+      lessons: [
+        Lesson(
+          id: 'l-11-3-1',
+          chapterId: 'n11-c3',
+          title: 'Implémenter le trait Iterator : next() et Item',
+          objective: "Savoir implémenter le trait Iterator pour un type maison, en définissant l'associated type Item et la méthode next().",
+          estimatedMinutes: 8,
+          introduction:
+              "Au-delà d'utiliser des itérateurs existants, on peut faire d'un type maison un "
+              "itérateur à part entière en implémentant le trait Iterator.",
+          explanation: const [
+            "Le trait Iterator ne demande qu'une seule méthode obligatoire : "
+                "`fn next(&mut self) -> Option<Self::Item>`, ainsi qu'un type associé `type "
+                "Item`. Tant qu'il reste des éléments, next() retourne Some(valeur) ; à la fin, "
+                "il retourne None.",
+            "`type Item` déclare le type des éléments produits par l'itérateur ; ce peut être "
+                "n'importe quel type, pas seulement un type numérique.",
+            "Une fois next() implémenté, toutes les méthodes par défaut du trait Iterator (map, "
+                "filter, fold, collect, enumerate, zip...) deviennent automatiquement disponibles "
+                "sur le type, gratuitement — c'est la puissance de ce trait construit sur une "
+                "seule méthode minimale.",
+            "C'est ce mécanisme qui rend .iter() sur un Vec, une HashMap ou une String tous "
+                "compatibles avec la même famille d'adaptateurs, malgré des structures de données "
+                "très différentes en interne.",
+          ],
+          analogy:
+              "Implémenter Iterator, c'est enseigner à un objet une seule phrase magique : "
+              "« donne-moi l'élément suivant, ou dis-moi que c'est fini ». Une fois cette phrase "
+              "apprise, l'objet a accès gratuitement à tout le vocabulaire (map, filter, fold...) "
+              "que connaît déjà quiconque parle « Iterator ».",
+          codeExample: const CodeExample(
+            caption: 'Un compteur maison qui devient un vrai Iterator',
+            code: 'struct Compteur {\n'
+                '    valeur: u32,\n'
+                '    limite: u32,\n'
+                '}\n'
+                '\n'
+                'impl Compteur {\n'
+                '    fn jusqua(limite: u32) -> Self {\n'
+                '        Compteur { valeur: 0, limite }\n'
+                '    }\n'
+                '}\n'
+                '\n'
+                'impl Iterator for Compteur {\n'
+                '    type Item = u32;\n'
+                '\n'
+                '    fn next(&mut self) -> Option<u32> {\n'
+                '        if self.valeur < self.limite {\n'
+                '            self.valeur += 1;\n'
+                '            Some(self.valeur)\n'
+                '        } else {\n'
+                '            None\n'
+                '        }\n'
+                '    }\n'
+                '}\n'
+                '\n'
+                'fn main() {\n'
+                '    let compteur = Compteur::jusqua(5);\n'
+                '    let carres: Vec<u32> = compteur.map(|n| n * n).collect();\n'
+                '    println!("{:?}", carres);\n'
+                '}',
+            lineNotes: [
+              LineNote(line: 12, explanation: "impl Iterator for Compteur ouvre le bloc qui va rendre Compteur compatible avec tout l'écosystème des itérateurs."),
+              LineNote(line: 13, explanation: "type Item = u32 déclare le type des éléments produits par cet itérateur."),
+              LineNote(line: 15, explanation: "fn next(&mut self) est l'unique méthode obligatoire : elle fait progresser l'état interne et retourne Some ou None."),
+              LineNote(line: 27, explanation: "compteur.map(...).collect() fonctionne sans rien écrire de plus : ces méthodes sont héritées gratuitement dès que next() existe."),
+            ],
+          ),
+          keyPoints: const [
+            "Le trait Iterator ne demande qu'une méthode obligatoire, next(&mut self) -> Option<Self::Item>, et un type associé Item.",
+            "Une fois next() implémenté, toutes les méthodes par défaut du trait (map, filter, fold, collect...) deviennent utilisables gratuitement.",
+            "next() retourne Some(valeur) tant qu'il reste des éléments, puis None pour signaler la fin.",
+          ],
+          warnings: const [
+            "Oublier de faire progresser l'état interne (ici self.valeur += 1) dans next() crée une boucle infinie si l'itérateur est ensuite consommé par collect() ou une boucle for.",
+          ],
+          commonMistakes: const [
+            "Oublier de déclarer type Item avant next() : le compilateur refuse la compilation tant que le type associé n'est pas précisé.",
+            "Croire qu'il faut réimplémenter map, filter, etc. soi-même : ce sont des méthodes par défaut du trait Iterator, héritées automatiquement dès que next() existe.",
+          ],
+          devTip:
+              "Si vous itérez sur une structure de données maison, préférez toujours implémenter "
+              "Iterator plutôt que d'exposer une méthode ad hoc comme elements() retournant un "
+              "Vec : cela rend votre type compatible avec tout l'écosystème d'adaptateurs de la "
+              "bibliothèque standard.",
+          exerciseId: 'ex-l-11-3-1',
+          correction:
+              "Compteur::jusqua(4) produit successivement Some(1), Some(2), Some(3), Some(4) via "
+              "next(), puis None ; sum() additionne ces valeurs pour obtenir 1+2+3+4 = 10.",
+          summary:
+              "Implémenter Iterator ne demande qu'une méthode next() et un type Item ; tout le "
+              "reste (map, filter, fold, collect...) est hérité gratuitement.",
+        ),
+        Lesson(
+          id: 'l-11-3-2',
+          chapterId: 'n11-c3',
+          title: 'Chaîner plusieurs adaptateurs : take, skip, rev, chain',
+          objective: "Savoir combiner d'autres adaptateurs d'itérateurs (take, skip, rev, chain) pour construire des chaînes de traitement expressives.",
+          estimatedMinutes: 8,
+          introduction:
+              "Au-delà de map, filter et fold, Rust propose d'autres adaptateurs pour limiter, "
+              "inverser ou enchaîner des itérateurs, combinables à volonté.",
+          explanation: const [
+            "`take(n)` ne garde que les n premiers éléments ; `skip(n)` ignore les n premiers et "
+                "garde le reste. Combinés, ils permettent une « pagination » simple d'un "
+                "itérateur.",
+            "`rev()` inverse l'ordre de parcours d'un itérateur, à condition qu'il soit « "
+                "double-ended » (trait DoubleEndedIterator), ce qui est le cas de la plupart des "
+                "itérateurs sur des collections comme Vec.",
+            "`chain()` met bout à bout deux itérateurs produisant le même type d'élément, comme "
+                "s'ils n'en formaient qu'un seul.",
+            "Ces adaptateurs restent paresseux comme map ou filter : toute la puissance de Rust "
+                "vient de la possibilité de les enchaîner librement avant un seul appel "
+                "consommateur final (collect, for, sum...), sans jamais créer de collection "
+                "intermédiaire.",
+          ],
+          analogy:
+              "take/skip, c'est découper un jeu de cartes en piles ; rev, c'est retourner le "
+              "paquet ; chain, c'est coller deux paquets bout à bout. On peut faire tout ça avant "
+              "même de distribuer une seule carte, c'est-à-dire avant d'appeler collect.",
+          codeExample: const CodeExample(
+            caption: 'skip/take pour extraire, rev pour inverser, chain pour combiner',
+            code: 'fn main() {\n'
+                '    let nombres = vec![1, 2, 3, 4, 5, 6, 7, 8];\n'
+                '\n'
+                '    let extrait: Vec<i32> = nombres.iter().skip(2).take(3).copied().collect();\n'
+                '    println!("{:?}", extrait);\n'
+                '\n'
+                '    let inverse: Vec<i32> = nombres.iter().rev().copied().collect();\n'
+                '    println!("{:?}", inverse);\n'
+                '\n'
+                '    let petits = vec![1, 2, 3];\n'
+                '    let grands = vec![100, 200];\n'
+                '    let combine: Vec<i32> = petits.iter().chain(grands.iter()).copied().collect();\n'
+                '    println!("{:?}", combine);\n'
+                '}',
+            lineNotes: [
+              LineNote(line: 4, explanation: "skip(2) ignore les deux premiers éléments (1, 2), puis take(3) garde les trois suivants (3, 4, 5)."),
+              LineNote(line: 7, explanation: "rev() inverse simplement l'ordre de parcours de nombres, du dernier élément au premier."),
+              LineNote(line: 12, explanation: "chain() met bout à bout petits et grands, comme s'ils formaient un seul itérateur continu."),
+            ],
+          ),
+          keyPoints: const [
+            "take(n) garde les n premiers éléments, skip(n) les ignore ; combinés, ils permettent une pagination simple.",
+            "rev() inverse l'ordre de parcours (nécessite un itérateur double-ended, ce qui est le cas des collections classiques comme Vec).",
+            "chain() met bout à bout deux itérateurs produisant le même type d'élément, comme un seul itérateur continu.",
+          ],
+          warnings: const [
+            "rev() ne fonctionne pas sur n'importe quel itérateur : il exige DoubleEndedIterator, ce qui exclut par exemple certains itérateurs construits sur des sources sans fin connue à l'avance.",
+          ],
+          commonMistakes: const [
+            "Appeler skip(n) après take(n) en pensant obtenir le même résultat que take(n) après skip(n) : l'ordre change complètement le résultat.",
+            "Utiliser chain() sur deux itérateurs produisant des types d'éléments différents : cela ne compile pas, les deux doivent partager le même Item.",
+          ],
+          devTip:
+              "Avant d'écrire une boucle avec des indices manuels pour extraire une sous-partie "
+              "ou inverser une collection, vérifiez d'abord si skip/take/rev ne font pas "
+              "exactement ce qu'il faut, en une seule ligne lisible.",
+          exerciseId: 'ex-l-11-3-2',
+          correction:
+              "skip(1) retire le premier élément (1) de [1, 2, 3, 4, 5], puis take(2) garde les "
+              "deux éléments suivants parmi ce qui reste : le résultat est [2, 3].",
+          summary:
+              "take, skip, rev et chain enrichissent les chaînes d'itérateurs pour limiter, "
+              "inverser ou combiner des séquences, toujours de façon paresseuse.",
+        ),
+      ],
+    ),
   ],
 );

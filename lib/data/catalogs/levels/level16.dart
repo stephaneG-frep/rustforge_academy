@@ -351,5 +351,130 @@ final level16 = LearningLevel(
         ),
       ],
     ),
+    Chapter(
+      id: 'n16-c3',
+      levelId: 'niveau-16',
+      title: 'Bonnes pratiques des tests unitaires',
+      description: 'Ce qui distingue un bon test unitaire : isolation, structure Arrange-Act-Assert, et noms descriptifs.',
+      lessons: [
+        Lesson(
+          id: 'l-16-3-1',
+          chapterId: 'n16-c3',
+          title: 'Qu\'est-ce qu\'un bon test unitaire ?',
+          objective: 'Identifier les caractéristiques d\'un bon test unitaire et appliquer la structure Arrange-Act-Assert pour écrire des tests clairs et maintenables.',
+          estimatedMinutes: 7,
+          introduction:
+              'Savoir écrire #[test] ne suffit pas : un test mal conçu peut être aussi trompeur qu\'utile. '
+              'La qualité d\'un test unitaire se juge à sa clarté, son isolation et sa capacité à échouer pour une seule raison précise.',
+          explanation: const [
+            'Un test unitaire vérifie UNE unité de comportement, isolée du reste du système : pas d\'accès '
+                'réseau, pas de fichier sur le disque, pas d\'état mutable partagé entre tests. Cette isolation '
+                'le rend rapide et parfaitement déterministe — il donne toujours le même résultat, quel que soit '
+                'l\'ordre ou le moment où il s\'exécute.',
+            'La structure Arrange-Act-Assert (préparer, agir, vérifier) organise visuellement un test en trois '
+                'phases distinctes : on prépare l\'état initial (Arrange), on déclenche une action unique sur le '
+                'code testé (Act), puis on vérifie le résultat obtenu (Assert). Séparer ces trois phases rend un '
+                'test lisible d\'un coup d\'œil, même pour quelqu\'un qui ne l\'a jamais vu.',
+            'Le nom d\'une fonction de test doit décrire précisément CE QUI est vérifié et DANS QUELLES '
+                'CONDITIONS, par exemple retirer_plus_que_le_solde_echoue plutôt que test1 ou test_retrait. '
+                'Dans un rapport d\'échec de cargo test, le nom du test est souvent la première (et parfois la '
+                'seule) information lue : il doit à lui seul orienter vers la cause probable du problème.',
+            'Un test doit rester focalisé sur un seul scénario logique. Plusieurs assert! qui vérifient le '
+                'MÊME résultat sont acceptables dans un test, mais empiler plusieurs scénarios indépendants dans '
+                'une seule fonction de test est à éviter : au premier échec, l\'exécution s\'arrête, masquant '
+                'l\'état de toutes les vérifications suivantes.',
+          ],
+          analogy:
+              'Un bon test unitaire est comme une question d\'examen bien posée : elle porte sur une seule '
+              'notion précise, formulée sans ambiguïté, de sorte qu\'une mauvaise réponse indique exactement ce '
+              'qui n\'a pas été compris — plutôt qu\'une question fourre-tout où un échec ne révèle rien de précis.',
+          codeExample: const CodeExample(
+            caption: 'Deux tests isolés, structurés selon Arrange-Act-Assert',
+            code:
+                'struct CompteBancaire {\n'
+                '    solde: i64,\n'
+                '}\n'
+                '\n'
+                'impl CompteBancaire {\n'
+                '    fn retirer(&mut self, montant: i64) -> Result<(), String> {\n'
+                '        if montant > self.solde {\n'
+                '            return Err(String::from("solde insuffisant"));\n'
+                '        }\n'
+                '        self.solde -= montant;\n'
+                '        Ok(())\n'
+                '    }\n'
+                '}\n'
+                '\n'
+                '#[cfg(test)]\n'
+                'mod tests {\n'
+                '    use super::*;\n'
+                '\n'
+                '    #[test]\n'
+                '    fn retirer_un_montant_valide_diminue_le_solde() {\n'
+                '        // Arrange\n'
+                '        let mut compte = CompteBancaire { solde: 100 };\n'
+                '\n'
+                '        // Act\n'
+                '        let resultat = compte.retirer(30);\n'
+                '\n'
+                '        // Assert\n'
+                '        assert!(resultat.is_ok());\n'
+                '        assert_eq!(compte.solde, 70);\n'
+                '    }\n'
+                '\n'
+                '    #[test]\n'
+                '    fn retirer_plus_que_le_solde_echoue() {\n'
+                '        let mut compte = CompteBancaire { solde: 50 };\n'
+                '\n'
+                '        let resultat = compte.retirer(80);\n'
+                '\n'
+                '        assert!(resultat.is_err());\n'
+                '        assert_eq!(compte.solde, 50);\n'
+                '    }\n'
+                '}',
+            lineNotes: [
+              LineNote(
+                line: 22,
+                explanation: '// Arrange marque la phase de préparation : on construit l\'état initial nécessaire au test.',
+              ),
+              LineNote(
+                line: 25,
+                explanation: '// Act : un seul appel à la méthode testée, jamais plusieurs actions mélangées.',
+              ),
+              LineNote(
+                line: 28,
+                explanation: '// Assert vérifie le résultat ET l\'effet de bord attendu (le solde a bien changé).',
+              ),
+              LineNote(
+                line: 37,
+                explanation: 'Un second test isole un scénario différent (retrait refusé) plutôt que de l\'ajouter au premier test.',
+              ),
+            ],
+          ),
+          keyPoints: const [
+            'Un test unitaire vérifie UNE unité de comportement, isolée, rapide et déterministe (pas d\'accès réseau/disque).',
+            'La structure Arrange-Act-Assert rend un test lisible en un coup d\'œil : préparation, action, vérification.',
+            'Un nom de test descriptif (retirer_plus_que_le_solde_echoue) documente à lui seul ce qui est vérifié.',
+          ],
+          warnings: const [
+            'Un test qui dépend de l\'ordre d\'exécution des autres tests (état global partagé) est fragile : '
+                'cargo test exécute les tests en parallèle par défaut, un tel test peut passer ou échouer de façon incohérente.',
+          ],
+          commonMistakes: const [
+            'Écrire un unique test géant qui vérifie dix scénarios différents à la suite : au premier assert! qui échoue, le test s\'arrête, masquant l\'état des vérifications suivantes.',
+            'Copier-coller un test existant en changeant juste une valeur, sans renommer la fonction de façon descriptive : impossible ensuite de savoir, dans un rapport d\'échec, quel scénario a été testé.',
+          ],
+          devTip:
+              'Quand un test échoue, son seul nom devrait déjà vous orienter vers la cause probable, avant '
+              'même d\'ouvrir le code : investissez dans des noms de tests aussi précis que des titres de bug report.',
+          exerciseId: 'ex-l-16-3-1',
+          correction:
+              'Le test retirer_plus_que_le_solde_echoue vérifie un unique scénario (retrait refusé) via la '
+              'structure Arrange-Act-Assert : préparation d\'un compte à 50, tentative de retrait de 80, puis '
+              'vérification que l\'opération échoue et que le solde reste inchangé.',
+          summary: 'Un bon test unitaire est isolé, rapide, nommé de façon descriptive, et suit la structure Arrange-Act-Assert pour rester lisible.',
+        ),
+      ],
+    ),
   ],
 );

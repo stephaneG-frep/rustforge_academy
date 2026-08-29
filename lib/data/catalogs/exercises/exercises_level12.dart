@@ -138,4 +138,69 @@ final exercisesLevel12 = <Exercise>[
         "un bloc `{ *valeur.borrow_mut() += 5; }` : l'emprunt mutable est alors relâché "
         "automatiquement à la fin du bloc, avant que le borrow() suivant ne soit tenté.",
   ),
+  const Exercise(
+    id: 'ex-l-12-3-1',
+    type: ExerciseType.trouverErreur,
+    levelId: 'niveau-12',
+    title: 'Rc<T> refusé par thread::spawn',
+    prompt:
+        "Ce code ne compile pas ; l'erreur mentionne que `Rc<Vec<i32>>` n'implémente pas `Send`. "
+        "Expliquez pourquoi, et corrigez.",
+    codeSnippet: 'use std::rc::Rc;\n'
+        'use std::thread;\n'
+        '\n'
+        'fn main() {\n'
+        '    let donnees = Rc::new(vec![1, 2, 3]);\n'
+        '    let donnees_clone = Rc::clone(&donnees);\n'
+        '\n'
+        '    let poignee = thread::spawn(move || {\n'
+        '        println!("{:?}", donnees_clone);\n'
+        '    });\n'
+        '\n'
+        '    poignee.join().unwrap();\n'
+        '}',
+    correctAnswer:
+        "Rc<T> utilise un compteur de références non atomique, non sûr en cas d'accès concurrent "
+        ": pour cette raison, Rc<T> n'implémente pas le trait marqueur Send et ne peut donc pas "
+        "être déplacé (move) dans une closure envoyée à un autre thread. Il faut remplacer Rc par "
+        "Arc (use std::sync::Arc ; Arc::new(...), Arc::clone(...)), dont le compteur atomique est "
+        "thread-safe.",
+    explanation:
+        "thread::spawn exige que tout ce qui est déplacé dans la closure soit Send ; Rc<T> ne l'est pas, contrairement à Arc<T>.",
+    detailedCorrection:
+        "thread::spawn exécute la closure fournie sur un nouveau thread : tout ce qu'elle capture "
+        "par move doit donc pouvoir être transféré en toute sécurité vers ce thread, ce que le "
+        "compilateur vérifie via le trait marqueur Send. Rc<T> incrémente et décrémente son "
+        "compteur de références sans aucune synchronisation (pas d'opération atomique) : si deux "
+        "threads le manipulaient en même temps, le compteur pourrait se corrompre, menant à une "
+        "libération mémoire incorrecte. Pour éviter ce danger, la bibliothèque standard "
+        "n'implémente délibérément pas Send pour Rc<T>, ce qui fait échouer la compilation dès "
+        "qu'on tente de le déplacer dans une closure de thread::spawn. La correction consiste à "
+        "remplacer Rc par Arc, dont l'API est identique (Arc::new, Arc::clone) mais dont le "
+        "compteur utilise des opérations atomiques, donc thread-safe et Send.",
+  ),
+  const Exercise(
+    id: 'ex-l-12-3-2',
+    type: ExerciseType.vraiFaux,
+    levelId: 'niveau-12',
+    title: 'Cell<T> peut-il paniquer comme RefCell<T> ?',
+    prompt:
+        "Affirmation : « Comme RefCell<T>, un usage incorrect de Cell<T> peut provoquer une "
+        "panique à l'exécution du type « already borrowed ». »",
+    choices: ['Vrai', 'Faux'],
+    correctAnswer: '1',
+    explanation:
+        "Cell<T> ne distribue jamais de référence vers son contenu : il n'y a donc rien à vérifier à l'exécution, et aucune panique « already borrowed » n'est possible.",
+    detailedCorrection:
+        "L'affirmation est fausse. RefCell<T> peut paniquer parce qu'il distribue de véritables "
+        "références (via .borrow() et .borrow_mut()) et doit donc vérifier à l'exécution qu'aucune "
+        "référence mutable ne coexiste avec une autre référence : c'est cette vérification qui "
+        "peut échouer et déclencher une panique. Cell<T>, à l'inverse, ne distribue jamais de "
+        "référence vers l'intérieur : .get() retourne une copie de la valeur, et .set() la "
+        "remplace entièrement, sans jamais créer de référence empruntée. N'ayant aucune règle "
+        "d'emprunt à vérifier à l'exécution, Cell<T> ne peut tout simplement pas paniquer de cette "
+        "façon — c'est précisément ce qui en fait une alternative plus légère et plus sûre que "
+        "RefCell<T>, au prix de ne fonctionner correctement que pour des types Copy dans son usage "
+        "get/set.",
+  ),
 ];

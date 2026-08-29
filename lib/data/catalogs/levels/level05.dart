@@ -311,6 +311,72 @@ final level05 = LearningLevel(
               'mutable n\'est créée qu\'après leur dernière utilisation, donc aucun conflit.',
           summary: 'Plusieurs lectures OU une seule écriture, jamais les deux en même temps : c\'est la règle d\'or du borrowing.',
         ),
+        Lesson(
+          id: 'l-5-2-3',
+          chapterId: 'n5-c2',
+          title: 'Les dangling references : le piège que Rust élimine',
+          objective: 'Comprendre précisément ce qu\'est une dangling reference et comment Rust l\'empêche à la compilation.',
+          estimatedMinutes: 9,
+          introduction:
+              'Une « dangling reference » (référence pendante) est une référence qui pointe vers une '
+              'mémoire déjà libérée. En C/C++, ce bug classique cause plantages et failles de sécurité ; '
+              'en Rust, il est tout simplement impossible de le compiler.',
+          explanation: const [
+            'Le scénario type : une fonction retourne une référence vers une variable locale. Cette '
+                'variable est détruite à la fin de la fonction (fin de son scope), mais la référence '
+                'retournée continuerait, dans un langage sans protection, à pointer vers cet emplacement '
+                'mémoire désormais invalide — l\'utiliser produirait un comportement indéfini.',
+            'Rust empêche ce scénario grâce au système de lifetimes (approfondi au niveau 10) : le '
+                'compilateur vérifie, pour CHAQUE référence, que la donnée pointée vit au moins aussi '
+                'longtemps que la référence elle-même. Si ce n\'est pas garanti, la compilation échoue '
+                'avec un message explicite plutôt que de laisser le bug se produire silencieusement à l\'exécution.',
+            'C\'est une différence fondamentale avec le C : là où un pointeur pendant compile '
+                'parfaitement et ne plante (peut-être) qu\'à l\'exécution, dans des conditions parfois '
+                'difficiles à reproduire, Rust refuse le programme AVANT même qu\'il puisse tourner.',
+          ],
+          analogy:
+              'Retourner une référence vers une variable locale, c\'est comme donner à quelqu\'un '
+              'l\'adresse d\'une chambre d\'hôtel réservée seulement pour la nuit, en lui disant d\'y '
+              'aller la semaine suivante : la chambre aura été réattribuée entre-temps.',
+          codeExample: const CodeExample(
+            caption: 'Le compilateur refuse de créer une dangling reference',
+            code: 'fn cree_dangling() -> &String {\n'
+                '    let local = String::from("cuivre");\n'
+                '    &local\n'
+                '} // local est détruit ici : la référence retournée serait invalide',
+            lineNotes: [
+              LineNote(line: 2, explanation: 'local est une variable locale à la fonction.'),
+              LineNote(line: 3, explanation: 'On tente de retourner une référence vers local...'),
+              LineNote(line: 4, explanation: '...mais local n\'existe plus ici : Rust refuse ce code à la compilation.'),
+            ],
+          ),
+          diagram:
+              'cree_dangling() {\n'
+              '   local créé   ──┐\n'
+              '   &local retourné│  ← référence vers local\n'
+              '}  local détruit ─┘  ← la référence pointerait dans le vide : REFUSÉ',
+          keyPoints: const [
+            'Une dangling reference pointe vers une mémoire déjà libérée.',
+            'Rust vérifie à la compilation que toute donnée référencée vit assez longtemps.',
+            'Contrairement au C, ce bug ne peut tout simplement pas être compilé en Rust.',
+          ],
+          warnings: const [
+            'La solution n\'est jamais de forcer le compilateur (via unsafe) : il faut soit retourner '
+                'une valeur possédée (String plutôt que &str), soit restructurer pour que la donnée vive '
+                'assez longtemps.',
+          ],
+          commonMistakes: const [
+            'Vouloir retourner une référence vers une variable créée à l\'intérieur de la fonction elle-même.',
+          ],
+          devTip:
+              'Si le compilateur refuse une référence en retour de fonction, demandez-vous toujours : '
+              '« cette donnée existe-t-elle encore une fois que ma fonction est terminée ? »',
+          exerciseId: 'ex-l-5-2-3',
+          correction:
+              'local est détruit à la fin de cree_dangling : retourner &local créerait une référence '
+              'vers une mémoire déjà libérée, donc Rust refuse de compiler ce code.',
+          summary: 'Une dangling reference pointe vers une mémoire libérée ; Rust rend ce bug impossible à compiler.',
+        ),
       ],
     ),
     Chapter(

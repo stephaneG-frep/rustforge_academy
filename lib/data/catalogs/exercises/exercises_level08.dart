@@ -107,4 +107,126 @@ final exercisesLevel08 = <Exercise>[
         'signature prévoie explicitement la possibilité d\'un échec, via -> Result<T, E> ou -> '
         'Option<T> (ou, cas particulier, fn main() -> Result<(), E>).',
   ),
+  Exercise(
+    id: 'ex-l-8-3-1',
+    type: ExerciseType.trouverErreur,
+    levelId: 'niveau-8',
+    title: 'Trouver l\'erreur : Display non implémenté',
+    prompt: 'Ce code ne compile pas. Identifiez la ligne fautive et expliquez pourquoi.',
+    codeSnippet: '#[derive(Debug)]\n'
+        'struct ErreurValidation {\n'
+        '    message: String,\n'
+        '}\n'
+        '\n'
+        'fn valider(nom: &str) -> Result<(), ErreurValidation> {\n'
+        '    if nom.is_empty() {\n'
+        '        return Err(ErreurValidation { message: String::from("nom vide") });\n'
+        '    }\n'
+        '    Ok(())\n'
+        '}\n'
+        '\n'
+        'fn main() {\n'
+        '    if let Err(e) = valider("") {\n'
+        '        println!("Erreur : {}", e);\n'
+        '    }\n'
+        '}',
+    correctAnswer:
+        'Ligne 14 : println!("Erreur : {}", e) utilise {} (Display) alors qu\'ErreurValidation ne dérive/n\'implémente que Debug, pas Display.',
+    explanation:
+        '{} exige le trait Display, que la struct ne possède pas ; seul {:?} (Debug) est disponible ici via derive.',
+    detailedCorrection:
+        'L\'erreur se situe à la ligne 14 : `println!("Erreur : {}", e)` utilise le format `{}`, '
+        'qui nécessite que le type implémente le trait std::fmt::Display. Or, ErreurValidation ne '
+        'dérive que Debug (ligne 1, #[derive(Debug)]) : Debug permet {:?}, pas {}. Le compilateur '
+        'affiche une erreur du type « ErreurValidation doesn\'t implement std::fmt::Display ». '
+        'Deux corrections possibles : remplacer {} par {:?} à la ligne 14 pour utiliser Debug '
+        '(rapide, mais message technique), ou implémenter manuellement `impl fmt::Display for '
+        'ErreurValidation { ... }` pour offrir un message clair à l\'utilisateur, ce qui est la '
+        'solution recommandée pour une erreur destinée à être affichée.',
+  ),
+  Exercise(
+    id: 'ex-l-8-3-2',
+    type: ExerciseType.choisirType,
+    levelId: 'niveau-8',
+    title: 'Choisir le bon type : conversion via ?',
+    prompt:
+        'Une fonction retourne Result<i32, ErreurApp>. À l\'intérieur, on écrit `let n: i32 = texte.parse()?;` où parse() retourne Result<i32, ParseIntError>. Quel trait doit être implémenté pour que ce ? compile ?',
+    choices: const [
+      'Debug pour ParseIntError',
+      'From<ParseIntError> for ErreurApp',
+      'Clone pour ErreurApp',
+      'Display pour i32',
+    ],
+    correctAnswer: '1',
+    explanation:
+        '? convertit automatiquement l\'erreur via From si les types d\'erreur diffèrent ; il faut donc un From<ParseIntError> for ErreurApp.',
+    detailedCorrection:
+        'La bonne réponse est From<ParseIntError> for ErreurApp. Quand ? rencontre une Err(e) '
+        'dont le type (ici ParseIntError) diffère du type d\'erreur attendu par la fonction (ici '
+        'ErreurApp), Rust tente de convertir automatiquement e via le trait From : il faut donc '
+        'que `impl From<ParseIntError> for ErreurApp` existe. Debug pour ParseIntError (1re '
+        'réponse) n\'a aucun rapport avec cette conversion. Clone pour ErreurApp (3e réponse) '
+        'permettrait de dupliquer une ErreurApp mais ne convertit rien. Display pour i32 (4e '
+        'réponse) concerne l\'affichage d\'un entier, sans rapport avec la propagation d\'erreur ici.',
+  ),
+  Exercise(
+    id: 'ex-l-8-3-3',
+    type: ExerciseType.comprendreErreur,
+    levelId: 'niveau-8',
+    title: 'Comprendre une erreur : ? sans From compatible',
+    prompt:
+        'Ce code ne compile pas avec une erreur proche de « the trait `From<ParseIntError>` is not implemented for `String` » (ou similaire selon les versions). Expliquez pourquoi et proposez une correction.',
+    codeSnippet: 'fn lire_double(texte: &str) -> Result<i32, String> {\n'
+        '    let n: i32 = texte.parse()?;\n'
+        '    Ok(n * 2)\n'
+        '}',
+    correctAnswer:
+        'Utiliser .map_err(|e| e.to_string())? pour convertir explicitement ParseIntError en String avant le ?, ou changer le type d\'erreur de la fonction.',
+    explanation:
+        'texte.parse() retourne Result<i32, ParseIntError>, mais la fonction retourne '
+        'Result<i32, String> : sans conversion, ? ne sait pas transformer une ParseIntError en '
+        'String automatiquement (String n\'implémente pas From<ParseIntError>).',
+    detailedCorrection:
+        'Le problème vient du fait que `texte.parse::<i32>()` retourne un Result<i32, '
+        'ParseIntError>, alors que la fonction lire_double retourne un Result<i32, String>. Pour '
+        'que ? fonctionne, il faudrait que String implémente From<ParseIntError> — ce qui n\'est '
+        'PAS le cas dans la bibliothèque standard (String n\'a pas ce From générique pour les '
+        'erreurs de parsing). Le compilateur refuse donc de compiler. La correction la plus '
+        'simple consiste à convertir explicitement l\'erreur avant le ? : `let n: i32 = '
+        'texte.parse().map_err(|e| e.to_string())?;`, qui transforme la ParseIntError en un '
+        'message String via .to_string() (disponible car ParseIntError implémente Display). Une '
+        'alternative plus robuste serait de définir un vrai type d\'erreur personnalisé avec un '
+        'impl From<ParseIntError> dédié, comme vu dans la leçon précédente.',
+  ),
+  Exercise(
+    id: 'ex-l-8-3-4',
+    type: ExerciseType.remettreOrdre,
+    levelId: 'niveau-8',
+    title: 'Remettre en ordre : propager une recherche avec ok_or_else',
+    prompt:
+        'Remettez ces lignes dans l\'ordre pour obtenir une fonction qui cherche un produit dans une HashMap et retourne une erreur claire s\'il est absent.',
+    orderedLines: const [
+      'fn prix_produit(catalogue: &HashMap<&str, f64>, nom: &str) -> Result<f64, String> {',
+      '    let prix = catalogue',
+      '        .get(nom)',
+      '        .ok_or_else(|| format!("produit inconnu : {nom}"))?;',
+      '    Ok(*prix)',
+      '}',
+    ],
+    correctAnswer:
+        'fn prix_produit(catalogue: &HashMap<&str, f64>, nom: &str) -> Result<f64, String> {|    let prix = catalogue|        .get(nom)|        .ok_or_else(|| format!("produit inconnu : {nom}"))?;|    Ok(*prix)|}',
+    explanation:
+        'La signature doit annoncer un Result<f64, String> ; get(nom) cherche la clé, ok_or_else '
+        'convertit l\'absence en erreur, et ? propage cette erreur avant de retourner Ok(*prix).',
+    detailedCorrection:
+        'L\'ordre logique est : (1) la signature de la fonction, qui annonce explicitement un '
+        'retour Result<f64, String> — nécessaire pour pouvoir utiliser ? à l\'intérieur ; (2) '
+        'l\'appel à catalogue.get(nom), qui retourne Option<&f64> ; (3) .ok_or_else(|| format!'
+        '(...)) qui transforme cette Option en Result<&f64, String>, en ne construisant le '
+        'message d\'erreur que si nécessaire ; (4) le ? final qui extrait la valeur si elle existe '
+        'ou retourne immédiatement l\'erreur vers l\'appelant ; (5) Ok(*prix) qui déréférence et '
+        'enveloppe la valeur trouvée en cas de succès. Inverser get et ok_or_else, ou placer le ? '
+        'avant ok_or_else, ne compilerait pas : ok_or_else doit s\'appliquer sur l\'Option '
+        'retournée par get avant que ? puisse agir sur le Result qui en résulte.',
+  ),
 ];

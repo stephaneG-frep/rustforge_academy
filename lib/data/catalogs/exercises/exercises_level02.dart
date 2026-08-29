@@ -90,4 +90,95 @@ final exercisesLevel02 = <Exercise>[
         'puis 45 / 3 = 15 exactement (division entière sans reste, donc pas de piège d\'arrondi '
         'ici). La sortie complète est donc « Notes: [12, 15, 18], moyenne: 15 ».',
   ),
+  Exercise(
+    id: 'ex-l-2-3-1',
+    type: ExerciseType.comprendreErreur,
+    levelId: 'niveau-2',
+    title: 'Comprendre une panique à l\'exécution',
+    prompt:
+        'Ce programme compile mais plante à l\'exécution avec le message thread \'main\' panicked '
+        'at \'attempt to divide by zero\'. Pourquoi, et comment corriger le code pour éviter ce crash ?',
+    codeSnippet: '''fn main() {
+    let a = 10;
+    let b = 0;
+    println!("{}", a / b);
+}''',
+    correctAnswer:
+        'La division entière a / b avec b = 0 provoque une panique car diviser un entier par zéro '
+        'n\'a pas de résultat défini ; il faut vérifier b != 0 avant de diviser, par exemple avec '
+        'if b != 0 { a / b } else { 0 }, ou utiliser une combinaison && comme dans '
+        'b != 0 && a / b > seuil.',
+    explanation:
+        'Contrairement aux flottants (qui produisent NaN ou une valeur infinie), diviser un '
+        'entier par zéro en Rust provoque une panique immédiate, qu\'il faut prévenir par une '
+        'vérification explicite.',
+    detailedCorrection:
+        'En Rust, l\'opérateur / appliqué à des entiers (ici a: i32 et b: i32) exige un diviseur '
+        'non nul : si b vaut 0, le programme s\'arrête immédiatement avec une panique \'attempt '
+        'to divide by zero\', car aucun résultat entier n\'est mathématiquement défini pour cette '
+        'opération. Ce n\'est pas une exception qu\'on intercepte comme dans d\'autres langages : '
+        'il faut prévenir le problème en amont, par exemple avec if b != 0 { a / b } else { 0 } '
+        'ou avec le court-circuit de && (b != 0 && a / b > seuil), qui garantit que a / b n\'est '
+        'évalué que lorsque b != 0 est déjà vrai. Utiliser les flottants n\'est pas une bonne '
+        'solution ici : cela cacherait le problème (10.0 / 0.0 vaut l\'infini, ce qui peut '
+        'propager silencieusement une erreur logique).',
+  ),
+  Exercise(
+    id: 'ex-l-2-3-2',
+    type: ExerciseType.completerCode,
+    levelId: 'niveau-2',
+    title: 'Détecter un dépassement avec checked_add',
+    prompt:
+        'Complétez le code pour que le programme affiche « depassement detecte ! » lorsque '
+        'l\'addition dépasse la capacité du type u8, en utilisant checked_add.',
+    codeSnippet: '''fn main() {
+    let presque_max: u8 = 255;
+    match presque_max.checked_add(1) {
+        Some(valeur) => println!("resultat: {}", valeur),
+        ___ => println!("depassement detecte !"),
+    }
+}''',
+    correctAnswer: 'None',
+    explanation:
+        'checked_add renvoie une Option<u8> : Some(valeur) en cas de succès, None quand '
+        'l\'addition dépasserait la capacité du type.',
+    detailedCorrection:
+        'checked_add(1) tente d\'ajouter 1 à presque_max (qui vaut déjà 255, soit u8::MAX). '
+        'Comme 256 dépasse la capacité d\'un u8 (0 à 255), la méthode renvoie None plutôt qu\'une '
+        'valeur invalide ou une panique silencieuse. Le match doit donc avoir un second bras '
+        'None => ... pour traiter ce cas explicitement et afficher le message de dépassement. '
+        'Écrire Some(_) à la place ne correspondrait à aucune valeur ici puisque le résultat est '
+        'justement None ; oublier ce bras rendrait le match non exhaustif et empêcherait la compilation.',
+  ),
+  Exercise(
+    id: 'ex-l-2-3-3',
+    type: ExerciseType.trouverErreur,
+    levelId: 'niveau-2',
+    title: 'Trouver l\'erreur dans cette vérification de lettre',
+    prompt:
+        'Cette fonction est censée renvoyer true pour n\'importe quelle lettre, y compris '
+        'accentuée, mais elle échoue pour certains caractères comme \'é\'. Quelle est l\'erreur ?',
+    codeSnippet: '''fn est_une_lettre(c: char) -> bool {
+    (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+}
+
+fn main() {
+    println!("{}", est_une_lettre('é'));
+}''',
+    correctAnswer:
+        'La comparaison manuelle par plages (\'a\' à \'z\', \'A\' à \'Z\') ne couvre que '
+        'l\'alphabet latin de base et exclut les lettres accentuées comme \'é\' ; il faut '
+        'utiliser c.is_alphabetic() qui gère correctement tout l\'Unicode.',
+    explanation:
+        'Les plages \'a\'..\'z\' et \'A\'..\'Z\' ne couvrent que 26 lettres non accentuées '
+        'chacune ; \'é\' est en dehors de ces deux plages et la fonction renvoie donc false à tort.',
+    detailedCorrection:
+        'Les caractères sont comparés selon leur code Unicode. \'é\' a un code numérique situé '
+        'en dehors des plages \'a\'..=\'z\' et \'A\'..=\'Z\' (qui ne couvrent que l\'alphabet '
+        'latin non accentué), donc aucune des deux conditions n\'est vraie et la fonction renvoie '
+        'false alors que \'é\' est bien une lettre. La correction consiste à remplacer le corps '
+        'de la fonction par c.is_alphabetic(), une méthode fournie par le type char qui reconnaît '
+        'correctement toutes les lettres Unicode, accentuées ou non : fn est_une_lettre(c: char) '
+        '-> bool { c.is_alphabetic() }.',
+  ),
 ];

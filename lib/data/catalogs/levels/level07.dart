@@ -329,5 +329,346 @@ final level07 = LearningLevel(
         ),
       ],
     ),
+    Chapter(
+      id: 'n7-c3',
+      levelId: 'niveau-7',
+      title: 'Recherche, tri et parcours avancés',
+      description: 'Approfondir la recherche, le tri personnalisé, le parcours multi-collections et la manipulation en place.',
+      lessons: [
+        Lesson(
+          id: 'l-7-3-1',
+          chapterId: 'n7-c3',
+          title: 'Rechercher dans une collection',
+          objective: 'Utiliser contains, find, position sur un Vec, et contains_key sur une HashMap pour rechercher un élément.',
+          estimatedMinutes: 7,
+          introduction:
+              'Rust propose plusieurs méthodes dédiées à la recherche, adaptées selon qu\'on veut '
+              'juste savoir si un élément existe, le récupérer, ou connaître sa position.',
+          explanation: const [
+            '`.contains(&valeur)` sur un Vec (ou une slice) retourne un bool : vrai si la valeur '
+                'existe au moins une fois, sans indiquer où. Il nécessite que le type implémente PartialEq.',
+            '`.iter().find(|x| condition)` retourne un Option<&T> : la première référence vers un '
+                'élément satisfaisant la condition, ou None si aucun ne correspond. C\'est plus '
+                'flexible que contains car la condition peut être arbitraire, pas seulement une égalité.',
+            '`.iter().position(|x| condition)` fonctionne comme find mais retourne l\'index '
+                '(Option<usize>) plutôt que l\'élément lui-même — utile quand on doit ensuite '
+                'modifier ou retirer l\'élément trouvé à cet endroit précis.',
+            'Sur une HashMap, `.contains_key(&cle)` teste la présence d\'une clé sans emprunter sa '
+                'valeur, ce qui est plus léger que get(&cle).is_some() quand on n\'a pas besoin de '
+                'la valeur elle-même.',
+          ],
+          analogy:
+              'contains est comme demander « ce nom figure-t-il sur la liste ? » (oui/non) ; find '
+              'est comme demander « donne-moi la fiche de la première personne qui correspond à ce '
+              'critère » ; position est comme demander « à quelle place dans la file se trouve '
+              'cette personne ? ».',
+          codeExample: const CodeExample(
+            caption: 'Recherche dans un Vec et dans une HashMap',
+            code: 'use std::collections::HashMap;\n'
+                '\n'
+                'fn main() {\n'
+                '    let notes = vec![12, 7, 18, 9];\n'
+                '\n'
+                '    println!("Contient 18 ? {}", notes.contains(&18));\n'
+                '\n'
+                '    let premiere_admise = notes.iter().find(|&&n| n >= 10);\n'
+                '    println!("Première note admise : {:?}", premiere_admise);\n'
+                '\n'
+                '    let position = notes.iter().position(|&n| n == 9);\n'
+                '    println!("Position de 9 : {:?}", position);\n'
+                '\n'
+                '    let mut capitales = HashMap::new();\n'
+                '    capitales.insert("France", "Paris");\n'
+                '    println!("Connaît la France ? {}", capitales.contains_key("France"));\n'
+                '}',
+            lineNotes: [
+              LineNote(line: 6, explanation: 'contains(&18) teste juste la présence, avec une comparaison d\'égalité.'),
+              LineNote(line: 8, explanation: 'find retourne Option<&i32> : la première référence satisfaisant la condition, ou None.'),
+              LineNote(line: 11, explanation: 'position retourne Option<usize> : l\'index du premier élément satisfaisant la condition.'),
+              LineNote(line: 16, explanation: 'contains_key teste la présence d\'une clé sans avoir besoin de récupérer sa valeur.'),
+            ],
+          ),
+          keyPoints: const [
+            'contains teste la présence d\'une valeur (égalité) ; find retourne le premier élément satisfaisant une condition arbitraire.',
+            'position retourne l\'index (Option<usize>) plutôt que la valeur elle-même.',
+            'contains_key teste la présence d\'une clé de HashMap sans emprunter sa valeur.',
+          ],
+          warnings: const [
+            'contains, find et position parcourent la collection linéairement (coût proportionnel '
+                'à sa taille) : pour des recherches très fréquentes par clé, une HashMap reste bien '
+                'plus rapide qu\'un Vec.',
+          ],
+          commonMistakes: const [
+            'Utiliser contains sur un Vec de types complexes en attendant une égalité approximative '
+                '(ex. comparer des f64) : les comparaisons d\'égalité flottante peuvent surprendre à '
+                'cause des imprécisions.',
+            'Appeler .get(&cle).is_some() pour juste tester la présence d\'une clé, plus verbeux et '
+                'parfois moins clair que contains_key.',
+          ],
+          devTip:
+              'Préférez find dès que la condition de recherche est plus riche qu\'une simple '
+              'égalité (ex. « le premier élément pair », « le premier élément supérieur à... ») : '
+              'contains ne teste que l\'égalité stricte.',
+          exerciseId: 'ex-l-7-3-1',
+          correction:
+              'find évalue une condition arbitraire et retourne Option<&T> pour le premier élément '
+              'satisfaisant cette condition, contrairement à contains (égalité stricte), position '
+              '(retourne l\'index) ou contains_key (réservé aux HashMap).',
+          summary:
+              'contains teste une présence, find retourne le premier élément correspondant, '
+              'position son index, et contains_key teste une clé de HashMap — chacun adapté à un '
+              'besoin de recherche différent.',
+        ),
+        Lesson(
+          id: 'l-7-3-2',
+          chapterId: 'n7-c3',
+          title: 'Trier une collection en profondeur',
+          objective: 'Trier un Vec avec sort, sort_by, sort_by_key et sort_unstable, et retirer les doublons consécutifs avec dedup.',
+          estimatedMinutes: 8,
+          introduction:
+              'Au-delà du tri croissant simple, Rust permet de trier selon un ordre personnalisé, '
+              'en ordre décroissant, ou de retirer les doublons d\'une collection déjà triée.',
+          explanation: const [
+            '`.sort()` trie un Vec sur place par ordre croissant naturel (le type doit implémenter '
+                'Ord). `.sort_unstable()` fait la même chose mais plus rapidement en moyenne, au '
+                'prix de ne pas garantir l\'ordre relatif des éléments égaux entre eux (« stabilité '
+                '») — un détail rarement gênant en pratique.',
+            '`.sort_by(|a, b| ...)` permet un tri totalement personnalisé via une fonction de '
+                'comparaison retournant un std::cmp::Ordering (Less, Equal, Greater). C\'est la '
+                'méthode la plus flexible, notamment pour trier par ordre décroissant avec '
+                '`b.cmp(a)` au lieu de `a.cmp(b)`.',
+            '`.sort_by_key(|x| ...)` est souvent plus lisible : on fournit juste la clé de tri à '
+                'extraire de chaque élément (ex. trier des personnes par âge), et Rust se charge de '
+                'la comparaison.',
+            '`.dedup()` retire les éléments consécutifs identiques d\'un Vec — elle ne fonctionne '
+                'correctement que sur une collection déjà triée, car elle ne compare que les '
+                'voisins immédiats, pas l\'ensemble de la collection.',
+          ],
+          analogy:
+              'sort_by_key est comme trier un tas de dossiers en ne regardant qu\'une seule '
+              'information sur chacun (la date de naissance, par exemple) ; sort_by est comme '
+              'donner des instructions précises et arbitraires à la personne qui trie, pour des cas '
+              'où un simple critère ne suffit pas.',
+          codeExample: const CodeExample(
+            caption: 'Tris personnalisés et suppression des doublons',
+            code: 'fn main() {\n'
+                '    let mut notes = vec![12, 7, 18, 9, 7];\n'
+                '\n'
+                '    notes.sort();\n'
+                '    notes.dedup();\n'
+                '    println!("Triées et dédupliquées : {:?}", notes);\n'
+                '\n'
+                '    let mut decroissant = notes.clone();\n'
+                '    decroissant.sort_by(|a, b| b.cmp(a));\n'
+                '    println!("Ordre décroissant : {:?}", decroissant);\n'
+                '\n'
+                '    let mut mots = vec!["kiwi", "pomme", "abricot"];\n'
+                '    mots.sort_by_key(|m| m.len());\n'
+                '    println!("Triés par longueur : {:?}", mots);\n'
+                '}',
+            lineNotes: [
+              LineNote(line: 4, explanation: 'sort() trie par ordre croissant naturel, condition préalable pour que dedup fonctionne correctement.'),
+              LineNote(line: 5, explanation: 'dedup() retire les doublons consécutifs ; sans tri préalable, seuls les doublons déjà voisins seraient retirés.'),
+              LineNote(line: 9, explanation: 'sort_by avec b.cmp(a) (au lieu de a.cmp(b)) inverse l\'ordre de comparaison, donnant un tri décroissant.'),
+              LineNote(line: 13, explanation: 'sort_by_key trie selon une clé dérivée de chaque élément, ici la longueur de la chaîne.'),
+            ],
+          ),
+          keyPoints: const [
+            'sort/sort_unstable trient par ordre croissant naturel ; sort_unstable est plus rapide '
+                'mais ne garantit pas la stabilité relative des éléments égaux.',
+            'sort_by(|a, b| ...) permet un tri totalement personnalisé via un Ordering ; inverser a '
+                'et b inverse l\'ordre du tri.',
+            'dedup() ne retire que les doublons consécutifs : elle doit être précédée d\'un tri '
+                'pour supprimer tous les doublons d\'une collection.',
+          ],
+          warnings: const [
+            'Appeler dedup() sur une collection non triée ne retire que les doublons déjà côte à '
+                'côte, laissant passer des doublons plus éloignés dans la collection.',
+          ],
+          commonMistakes: const [
+            'Oublier .clone() avant de trier une copie séparément quand l\'ordre original doit être '
+                'conservé par ailleurs : sort/sort_by/sort_unstable trient toujours sur place '
+                '(in-place), sans jamais retourner de nouvelle collection.',
+            'Utiliser sort_by(|a, b| a.cmp(b).reverse()) alors que b.cmp(a) fait exactement la même '
+                'chose, plus directement.',
+          ],
+          devTip:
+              'Pour un tri décroissant lisible, préférez `.sort_by(|a, b| b.cmp(a))` à une double '
+              'négation ou un .reverse() après coup : c\'est l\'idiome le plus reconnu par les '
+              'développeurs Rust.',
+          exerciseId: 'ex-l-7-3-2',
+          correction:
+              'sort() trie [4,1,3,1,2] en [1,1,2,3,4], dedup() retire le doublon consécutif en '
+              '[1,2,3,4], puis sort_by(b.cmp(a)) inverse en [4,3,2,1].',
+          summary:
+              'sort/sort_unstable trient par ordre naturel, sort_by/sort_by_key permettent un tri '
+              'personnalisé, et dedup retire les doublons consécutifs d\'une collection déjà triée.',
+        ),
+        Lesson(
+          id: 'l-7-3-3',
+          chapterId: 'n7-c3',
+          title: 'Parcours avancés : enumerate, zip, windows',
+          objective: 'Enrichir le parcours d\'une collection avec enumerate (index), zip (parcours parallèle), et windows/chunks (groupes d\'éléments).',
+          estimatedMinutes: 8,
+          introduction:
+              'Au-delà d\'une simple boucle for, les itérateurs offrent des outils puissants pour '
+              'parcourir une collection avec son index, en parallèle d\'une autre, ou par groupes d\'éléments.',
+          explanation: const [
+            '`.iter().enumerate()` transforme un itérateur d\'éléments en itérateur de couples '
+                '(index, élément) : `for (i, valeur) in v.iter().enumerate() { ... }` donne accès à '
+                'la fois à la position et à la valeur, sans gérer manuellement un compteur.',
+            '`.iter().zip(autre.iter())` combine deux itérateurs en un seul, produisant des paires '
+                '(élément_du_premier, élément_du_second), en s\'arrêtant dès que l\'un des deux '
+                'itérateurs est épuisé — utile pour parcourir deux Vec de même longueur en parallèle.',
+            '`.windows(n)` (sur une slice) produit des fenêtres glissantes qui se chevauchent, de n '
+                'éléments consécutifs chacune. `.chunks(n)` produit au contraire des groupes '
+                'disjoints de n éléments (le dernier groupe pouvant être plus petit).',
+            'Ces adaptateurs se combinent naturellement avec map, filter et collect, permettant des '
+                'traitements élaborés (calculer une moyenne glissante avec windows, apparier deux '
+                'listes avec zip...) sans boucles manuelles indexées, souvent source d\'erreurs (off-by-one).',
+          ],
+          analogy:
+              'enumerate est comme numéroter chaque personne dans une file d\'attente au fur et à '
+              'mesure ; zip est comme faire défiler deux files côte à côte et associer la première '
+              'personne de chaque file, puis la deuxième, etc. ; windows est comme regarder par une '
+              'fenêtre qui glisse le long d\'un mur, toujours en voyant un peu de ce qui a déjà été vu.',
+          codeExample: const CodeExample(
+            caption: 'enumerate, zip et windows',
+            code: 'fn main() {\n'
+                '    let notes = vec![12, 7, 18];\n'
+                '\n'
+                '    for (i, n) in notes.iter().enumerate() {\n'
+                '        println!("Élève {} : {}", i + 1, n);\n'
+                '    }\n'
+                '\n'
+                '    let noms = vec!["Alice", "Bob", "Chloé"];\n'
+                '    for (nom, note) in noms.iter().zip(notes.iter()) {\n'
+                '        println!("{} a obtenu {}", nom, note);\n'
+                '    }\n'
+                '\n'
+                '    let temperatures = vec![15, 17, 16, 20, 22];\n'
+                '    for fenetre in temperatures.windows(2) {\n'
+                '        println!("Variation : {} -> {}", fenetre[0], fenetre[1]);\n'
+                '    }\n'
+                '}',
+            lineNotes: [
+              LineNote(line: 4, explanation: 'enumerate() produit des couples (index, élément) ; i commence à 0, d\'où le +1 pour un affichage à partir de 1.'),
+              LineNote(line: 9, explanation: 'zip combine deux itérateurs en couples (nom, note), en s\'arrêtant au plus court des deux.'),
+              LineNote(line: 14, explanation: 'windows(2) produit des fenêtres glissantes de 2 éléments consécutifs qui se chevauchent.'),
+              LineNote(line: 15, explanation: 'fenetre est une slice de 2 éléments : fenetre[0] et fenetre[1] accèdent à ses deux valeurs.'),
+            ],
+          ),
+          keyPoints: const [
+            'enumerate() associe chaque élément à son index sans compteur manuel.',
+            'zip combine deux itérateurs en paires, en s\'arrêtant dès que le plus court des deux est épuisé.',
+            'windows(n) produit des fenêtres glissantes chevauchantes, chunks(n) des groupes disjoints.',
+          ],
+          warnings: const [
+            'zip s\'arrête silencieusement dès que le plus court des deux itérateurs est épuisé : '
+                'si les deux collections n\'ont pas la même longueur, les éléments en trop de la '
+                'plus longue sont simplement ignorés, sans erreur.',
+          ],
+          commonMistakes: const [
+            'Utiliser une boucle indexée manuelle (for i in 0..v.len()) là où enumerate() ferait '
+                'exactement la même chose de façon plus sûre et plus lisible, sans risque d\'erreur d\'index.',
+            'Confondre windows (fenêtres chevauchantes) et chunks (groupes disjoints) : windows(2) '
+                'sur [1,2,3] donne [1,2] puis [2,3], alors que chunks(2) donnerait [1,2] puis [3].',
+          ],
+          devTip:
+              'Dès que vous voyez un for i in 0..v.len() { v[i]... } dans du code Rust, '
+              'demandez-vous si enumerate(), zip() ou windows() ne feraient pas exactement la même '
+              'chose de façon plus sûre et plus idiomatique.',
+          exerciseId: 'ex-l-7-3-3',
+          correction:
+              'zip ne panique jamais en cas de longueurs différentes : il s\'arrête silencieusement '
+              'dès que le plus court des deux itérateurs est épuisé.',
+          summary:
+              'enumerate ajoute l\'index au parcours, zip combine deux itérateurs en parallèle, et '
+              'windows/chunks regroupent les éléments par fenêtres glissantes ou par blocs disjoints.',
+        ),
+        Lesson(
+          id: 'l-7-3-4',
+          chapterId: 'n7-c3',
+          title: 'Manipulation avancée : insérer, retirer, filtrer en place',
+          objective: 'Insérer et retirer des éléments à une position précise d\'un Vec, filtrer en place avec retain, et nettoyer une String avec trim/replace/split.',
+          estimatedMinutes: 8,
+          introduction:
+              'Au-delà de push/pop en fin de Vec, Rust permet d\'insérer ou retirer un élément '
+              'n\'importe où, de filtrer une collection en place, et de nettoyer ou découper du texte.',
+          explanation: const [
+            '`.insert(index, valeur)` insère un élément à une position précise d\'un Vec, en '
+                'décalant tous les éléments suivants ; `.remove(index)` retire et retourne '
+                'l\'élément à cette position, en décalant les suivants vers la gauche. Ces deux '
+                'opérations coûtent proportionnellement au nombre d\'éléments décalés.',
+            '`.retain(|x| condition)` conserve uniquement les éléments satisfaisant la condition et '
+                'retire les autres, directement en place — c\'est l\'équivalent « en place » d\'un '
+                'filter suivi d\'un collect, sans créer de nouvelle collection.',
+            'Côté String, `.trim()` retire les espaces (et autres blancs) en début et fin de chaîne '
+                'sans les modifier ailleurs ; `.replace(motif, remplacement)` remplace toutes les '
+                'occurrences d\'un motif ; `.split(separateur)` découpe le texte en un itérateur de '
+                'sous-chaînes selon un séparateur donné.',
+            'Ces méthodes sont extrêmement fréquentes pour nettoyer une entrée utilisateur avant de '
+                'la traiter (trim les espaces superflus, split sur une virgule pour une liste, '
+                'replace pour uniformiser un format).',
+          ],
+          analogy:
+              'insert/remove sont comme insérer ou retirer une carte à une position précise dans un '
+              'jeu déjà en main, en décalant les autres cartes ; retain est comme trier rapidement '
+              'un tas de documents en ne gardant que ceux répondant à un critère, en jetant les '
+              'autres directement ; trim est comme retirer les marges blanches d\'une photocopie '
+              'sans toucher au contenu.',
+          codeExample: const CodeExample(
+            caption: 'insert, remove, retain et nettoyage de String',
+            code: 'fn main() {\n'
+                '    let mut notes = vec![12, 7, 18, 9];\n'
+                '    notes.insert(1, 20);\n'
+                '    println!("Après insertion : {:?}", notes);\n'
+                '\n'
+                '    let retiree = notes.remove(0);\n'
+                '    println!("Retirée : {}, reste : {:?}", retiree, notes);\n'
+                '\n'
+                '    notes.retain(|&n| n >= 10);\n'
+                '    println!("Après filtrage : {:?}", notes);\n'
+                '\n'
+                '    let saisie = "  Alice, Bob , Chloé  ";\n'
+                '    let noms: Vec<&str> = saisie.trim().split(\',\').map(|s| s.trim()).collect();\n'
+                '    println!("{:?}", noms);\n'
+                '}',
+            lineNotes: [
+              LineNote(line: 3, explanation: 'insert(1, 20) place 20 à l\'index 1, décalant les éléments suivants vers la droite.'),
+              LineNote(line: 6, explanation: 'remove(0) retire et retourne l\'élément d\'index 0, décalant les suivants vers la gauche.'),
+              LineNote(line: 9, explanation: 'retain garde uniquement les éléments satisfaisant la condition, en place, sans créer de nouveau Vec explicitement.'),
+              LineNote(line: 13, explanation: 'trim retire les espaces en bord de chaîne, split(\',\') découpe sur la virgule, map(|s| s.trim()) nettoie chaque morceau.'),
+            ],
+          ),
+          keyPoints: const [
+            'insert(i, v) et remove(i) ajoutent/retirent un élément à une position précise d\'un Vec, en décalant les autres.',
+            'retain(|x| condition) filtre un Vec en place, sans passer par iter/filter/collect.',
+            'trim, replace et split nettoient et découpent une String pour un traitement ultérieur.',
+          ],
+          warnings: const [
+            'insert et remove décalent tous les éléments suivants : les utiliser en boucle sur un '
+                'grand Vec, surtout en début de collection, peut devenir coûteux.',
+          ],
+          commonMistakes: const [
+            'Oublier .trim() sur chaque sous-chaîne après un split(\',\') : les espaces autour du '
+                'séparateur restent sinon inclus dans chaque morceau.',
+            'Utiliser notes.remove(i) sans vérifier que i est un index valide : comme '
+                'l\'indexation directe, remove panique si l\'index dépasse les limites.',
+          ],
+          devTip:
+              'Pour nettoyer une entrée utilisateur découpée par un séparateur, enchaînez '
+              'systématiquement .trim().split(sep).map(|s| s.trim()) : c\'est le motif le plus '
+              'fiable pour ignorer les espaces superflus autour de chaque morceau.',
+          exerciseId: 'ex-l-7-3-4',
+          correction:
+              'saisie.split(\',\').map(|s| s.trim()).collect() découpe sur la virgule puis retire '
+              'les espaces superflus de chaque morceau avant de les rassembler dans un Vec<&str>.',
+          summary:
+              'insert/remove manipulent un Vec à une position précise, retain le filtre en place, '
+              'et trim/replace/split nettoient et découpent une String.',
+        ),
+      ],
+    ),
   ],
 );

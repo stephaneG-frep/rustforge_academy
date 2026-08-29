@@ -361,5 +361,189 @@ final level12 = LearningLevel(
         ),
       ],
     ),
+    Chapter(
+      id: 'n12-c3',
+      levelId: 'niveau-12',
+      title: 'Arc<T> et Cell<T> : les compléments indispensables',
+      description: "Partager en toute sécurité entre threads avec Arc<T>, et la forme la plus légère de mutabilité interne avec Cell<T>.",
+      lessons: [
+        Lesson(
+          id: 'l-12-3-1',
+          chapterId: 'n12-c3',
+          title: 'Arc<T> : partager en toute sécurité entre threads',
+          objective: "Savoir utiliser Arc<T> pour partager une valeur en lecture entre plusieurs threads, et comprendre pourquoi Rc<T> ne convient pas.",
+          estimatedMinutes: 8,
+          introduction:
+              "Arc<T> (« atomically reference counted ») est l'équivalent thread-safe de Rc<T>, "
+              "indispensable dès qu'une valeur doit être partagée entre plusieurs threads.",
+          explanation: const [
+            "Rc<T> utilise un compteur de références non atomique : deux threads qui "
+                "l'incrémenteraient ou le décrémenteraient en même temps pourraient le "
+                "corrompre. Le compilateur interdit d'ailleurs d'envoyer un Rc<T> à un autre "
+                "thread, car Rc<T> n'implémente pas le trait marqueur Send.",
+            "Arc<T> résout ce problème avec un compteur atomique (des opérations garanties "
+                "indivisibles même en cas d'accès concurrent), au prix d'un léger surcoût par "
+                "rapport à Rc<T>.",
+            "L'API d'Arc<T> est quasiment identique à celle de Rc<T> : Arc::new, Arc::clone, "
+                "Arc::strong_count. On migre de l'un à l'autre presque sans changer le reste du "
+                "code.",
+            "Arc<T> seul ne permet toujours qu'un accès immuable partagé. Pour muter une valeur "
+                "partagée entre threads, on le combine généralement avec un Mutex<T> (vu dans un "
+                "niveau ultérieur dédié à la concurrence), formant Arc<Mutex<T>>.",
+          ],
+          analogy:
+              "Rc<T>, c'est un compteur de visiteurs tenu à la main par une seule personne à "
+              "l'accueil : rapide, mais source d'erreur si plusieurs personnes essaient de le "
+              "modifier en même temps. Arc<T>, c'est le même compteur, mais mécanique et "
+              "verrouillé à chaque incrément : un peu plus lent, mais fiable même avec plusieurs "
+              "mains dessus à la fois.",
+          codeExample: const CodeExample(
+            caption: 'Partager un Vec en lecture entre plusieurs threads avec Arc<T>',
+            code: 'use std::sync::Arc;\n'
+                'use std::thread;\n'
+                '\n'
+                'fn main() {\n'
+                '    let donnees = Arc::new(vec![1, 2, 3, 4, 5]);\n'
+                '    let mut poignees = vec![];\n'
+                '\n'
+                '    for id in 0..3 {\n'
+                '        let donnees_partagees = Arc::clone(&donnees);\n'
+                '        let poignee = thread::spawn(move || {\n'
+                '            let somme: i32 = donnees_partagees.iter().sum();\n'
+                '            println!("Thread {} : somme = {}", id, somme);\n'
+                '        });\n'
+                '        poignees.push(poignee);\n'
+                '    }\n'
+                '\n'
+                '    for poignee in poignees {\n'
+                '        poignee.join().unwrap();\n'
+                '    }\n'
+                '\n'
+                '    println!("Compteur final : {}", Arc::strong_count(&donnees));\n'
+                '}',
+            lineNotes: [
+              LineNote(line: 5, explanation: "Arc::new place le Vec sur le tas avec un compteur de références atomique, thread-safe."),
+              LineNote(line: 9, explanation: "Arc::clone(&donnees) crée un nouveau propriétaire pour chaque thread, sans jamais copier le Vec lui-même."),
+              LineNote(line: 10, explanation: "move fait passer donnees_partagees (et id) sous la propriété de la closure envoyée au nouveau thread."),
+              LineNote(line: 21, explanation: "Après que tous les threads ont terminé (join) et rendu leur clone, le compteur retombe à 1 (seul donnees reste)."),
+            ],
+          ),
+          keyPoints: const [
+            "Rc<T> n'est pas thread-safe (compteur non atomique, et Rc n'implémente pas Send) ; Arc<T> est son équivalent utilisable entre threads.",
+            "L'API d'Arc<T> est quasiment identique à celle de Rc<T> : Arc::new, Arc::clone, Arc::strong_count.",
+            "Arc<T> seul reste en lecture partagée uniquement ; pour muter une valeur partagée entre threads, on le combine avec Mutex<T> (Arc<Mutex<T>>).",
+          ],
+          warnings: const [
+            "Arc<T> a un coût réel (opérations atomiques) par rapport à Rc<T> : ne l'utilisez que si la valeur doit vraiment traverser une frontière de threads.",
+          ],
+          commonMistakes: const [
+            "Utiliser Rc<T> dans du code avec thread::spawn en espérant que ça compile : le compilateur refuse, Rc<T> n'étant pas Send.",
+            "Oublier move devant la closure passée à thread::spawn : sans lui, la closure tenterait d'emprunter des variables locales dont la durée de vie n'est pas garantie au-delà de la fonction courante.",
+          ],
+          devTip:
+              "Par défaut, préférez toujours Rc<T> en mono-thread (plus rapide) ; ne passez à "
+              "Arc<T> que lorsque le compilateur vous y oblige réellement, en tentant de "
+              "partager une valeur avec thread::spawn.",
+          exerciseId: 'ex-l-12-3-1',
+          correction:
+              "Rc<T> n'implémente pas Send à cause de son compteur non atomique, donc "
+              "thread::spawn refuse de déplacer un Rc<T> dans sa closure. Il faut remplacer Rc "
+              "par Arc (std::sync::Arc), dont le compteur atomique est thread-safe.",
+          summary:
+              "Arc<T> est l'équivalent thread-safe de Rc<T>, grâce à un compteur de références "
+              "atomique, indispensable pour partager une valeur en lecture entre plusieurs "
+              "threads.",
+        ),
+        Lesson(
+          id: 'l-12-3-2',
+          chapterId: 'n12-c3',
+          title: 'Cell<T> : mutabilité interne sans emprunt',
+          objective: 'Comprendre Cell<T>, la variante la plus légère de mutabilité interne, réservée aux types Copy.',
+          estimatedMinutes: 7,
+          introduction:
+              "Cell<T> est la forme la plus simple de mutabilité interne : elle permet de "
+              "remplacer une valeur Copy sans jamais créer de référence vers son contenu.",
+          explanation: const [
+            "Contrairement à RefCell<T>, Cell<T> ne fournit jamais de référence (&T ou &mut T) "
+                "vers sa valeur interne : on la lit et on l'écrit uniquement par copie, via "
+                "`get()` (retourne une copie de la valeur) et `set(nouvelle_valeur)` (remplace "
+                "la valeur).",
+            "Comme il n'y a jamais de référence en circulation, il n'y a rien à vérifier à "
+                "l'exécution : Cell<T> ne peut jamais paniquer, contrairement à RefCell<T> (pas "
+                "de risque de « already borrowed »).",
+            "Cette simplicité a un prix : dans son usage le plus courant (get/set), T doit "
+                "implémenter Copy. Pour un type complexe qu'on veut lire par référence, RefCell<T> "
+                "reste nécessaire.",
+            "Cell<T> est idéal pour de petits compteurs ou drapeaux internes à une structure par "
+                "ailleurs immuable de l'extérieur, un pattern qu'on retrouve par exemple dans du "
+                "code de cache simple.",
+          ],
+          analogy:
+              "Cell<T>, c'est un compteur de tickets à affichage à cristaux liquides : on ne peut "
+              "jamais mettre la main dedans (pas de référence vers l'intérieur), on peut "
+              "seulement lire le nombre affiché (get) ou le remplacer entièrement par un nouveau "
+              "nombre (set).",
+          codeExample: const CodeExample(
+            caption: 'Un compteur interne mutable via Cell<T>, malgré &self',
+            code: 'use std::cell::Cell;\n'
+                '\n'
+                'struct Compteur {\n'
+                '    valeur: Cell<i32>,\n'
+                '}\n'
+                '\n'
+                'impl Compteur {\n'
+                '    fn new() -> Self {\n'
+                '        Compteur { valeur: Cell::new(0) }\n'
+                '    }\n'
+                '\n'
+                '    fn incrementer(&self) {\n'
+                '        let actuel = self.valeur.get();\n'
+                '        self.valeur.set(actuel + 1);\n'
+                '    }\n'
+                '}\n'
+                '\n'
+                'fn main() {\n'
+                '    let compteur = Compteur::new();\n'
+                '    compteur.incrementer();\n'
+                '    compteur.incrementer();\n'
+                '    compteur.incrementer();\n'
+                '\n'
+                '    println!("Valeur : {}", compteur.valeur.get());\n'
+                '}',
+            lineNotes: [
+              LineNote(line: 4, explanation: "valeur est un Cell<i32> : le champ peut être modifié même à travers une référence immuable vers Compteur."),
+              LineNote(line: 12, explanation: "fn incrementer(&self) prend seulement une référence immuable, et pourtant mute bel et bien le compteur interne."),
+              LineNote(line: 13, explanation: "get() retourne une copie de la valeur actuelle, sans jamais créer de référence vers l'intérieur du Cell."),
+              LineNote(line: 14, explanation: "set() remplace entièrement la valeur stockée par une nouvelle valeur."),
+            ],
+          ),
+          keyPoints: const [
+            "Cell<T> ne fournit jamais de référence vers son contenu : on le lit avec get() (copie) et on l'écrit avec set() (remplacement).",
+            "N'ayant aucune référence en circulation, Cell<T> ne peut jamais paniquer, contrairement à RefCell<T>.",
+            "Cell<T> exige que T implémente Copy dans son usage le plus simple avec get/set ; pour des types plus complexes lus par référence, RefCell<T> reste nécessaire.",
+          ],
+          warnings: const [
+            "fn incrementer(&self) mute pourtant self.valeur : c'est la mutabilité interne en action, ce qui peut surprendre à la lecture si l'on ne connaît pas Cell<T>.",
+          ],
+          commonMistakes: const [
+            "Essayer d'appeler .get() sur un Cell<T> où T n'implémente pas Copy : cette méthode précise n'est disponible que pour les types Copy (des alternatives comme take() ou replace() existent pour les autres types).",
+            "Utiliser Cell<T> alors qu'on a réellement besoin d'emprunter une référence vers l'intérieur (par exemple pour appeler une méthode sur le contenu sans le copier) : RefCell<T> est alors le bon outil.",
+          ],
+          devTip:
+              "Pour un simple compteur, drapeau booléen ou petit champ numérique interne à une "
+              "structure, préférez Cell<T> à RefCell<T> : plus simple, plus rapide, et sans aucun "
+              "risque de panique à l'exécution.",
+          exerciseId: 'ex-l-12-3-2',
+          correction:
+              "Cell<T> ne distribue jamais de référence vers son contenu (seulement des copies "
+              "via get() et des remplacements via set()) : il n'y a donc rien à vérifier à "
+              "l'exécution, et aucune panique « already borrowed » n'est possible, contrairement "
+              "à RefCell<T>.",
+          summary:
+              "Cell<T> offre de la mutabilité interne sans jamais distribuer de référence, via "
+              "get()/set(), pour des types Copy simples et sans risque de panique.",
+        ),
+      ],
+    ),
   ],
 );

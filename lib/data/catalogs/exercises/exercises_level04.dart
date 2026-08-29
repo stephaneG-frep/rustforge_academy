@@ -123,4 +123,92 @@ fn main() {
         'println!("2 + 3 = {}", resultat);, qui remplace {} par la valeur de resultat. La sortie '
         'exacte est donc « 2 + 3 = 5 ».',
   ),
+  Exercise(
+    id: 'ex-l-4-3-1',
+    type: ExerciseType.trouverErreur,
+    levelId: 'niveau-4',
+    title: 'Trouver l\'erreur : panique sur un tableau vide',
+    prompt:
+        'Cette fonction plante avec \'index out of bounds\' quand on l\'appelle avec un tableau '
+        'vide. Quelle est l\'erreur et comment la corriger avec une clause de garde ?',
+    codeSnippet: '''fn min_max(nombres: &[i32]) -> (i32, i32) {
+    let mut min = nombres[0];
+    let mut max = nombres[0];
+
+    for &n in nombres {
+        if n < min {
+            min = n;
+        }
+        if n > max {
+            max = n;
+        }
+    }
+
+    (min, max)
+}
+
+fn main() {
+    let valeurs: [i32; 0] = [];
+    let (min, max) = min_max(&valeurs);
+    println!("min: {}, max: {}", min, max);
+}''',
+    correctAnswer:
+        'Il manque une clause de garde en début de fonction qui vérifie nombres.is_empty() et '
+        'retourne un résultat spécial (par exemple en changeant le type de retour en '
+        'Option<(i32, i32)> et en faisant return None;) avant d\'accéder à nombres[0], qui '
+        'panique sur un tableau vide.',
+    explanation:
+        'nombres[0] est exécuté sans vérifier que nombres contient au moins un élément ; sur un '
+        'tableau vide, cet accès provoque une panique \'index out of bounds\'.',
+    detailedCorrection:
+        'La fonction accède directement à nombres[0] pour initialiser min et max, en supposant '
+        'implicitement que le tableau contient au moins un élément. Or valeurs est ici un tableau '
+        'vide ([i32; 0]), donc nombres[0] tente d\'accéder à un index qui n\'existe pas, ce qui '
+        'déclenche une panique à l\'exécution \'index out of bounds: the len is 0 but the index '
+        'is 0\'. La correction idiomatique consiste à changer le type de retour en '
+        'Option<(i32, i32)> et à ajouter une clause de garde tout au début : if '
+        'nombres.is_empty() { return None; }, avant toute utilisation de nombres[0]. Le reste de '
+        'la fonction se termine alors par Some((min, max)) plutôt que (min, max), et l\'appelant '
+        'doit gérer le cas None (par exemple avec if let ou match), ce qui rend le cas du tableau '
+        'vide explicite plutôt que de provoquer un crash.',
+  ),
+  Exercise(
+    id: 'ex-l-4-3-2',
+    type: ExerciseType.completerCode,
+    levelId: 'niveau-4',
+    title: 'Regrouper des imports avec use',
+    prompt:
+        'Complétez la ligne use pour importer à la fois addition et avance::carre du module '
+        'mathematiques, en une seule instruction groupée.',
+    codeSnippet: '''mod mathematiques {
+    pub fn addition(a: i32, b: i32) -> i32 {
+        a + b
+    }
+
+    pub mod avance {
+        pub fn carre(x: i32) -> i32 {
+            x * x
+        }
+    }
+}
+
+use ___;
+
+fn main() {
+    println!("{}", addition(2, 3));
+    println!("{}", carre(4));
+}''',
+    correctAnswer: 'mathematiques::{addition, avance::carre}',
+    explanation:
+        'Les accolades permettent de regrouper plusieurs chemins partageant le même préfixe '
+        'mathematiques:: en une seule instruction use.',
+    detailedCorrection:
+        'use mathematiques::{addition, avance::carre}; importe à la fois la fonction addition '
+        'directement dans mathematiques, et la fonction carre située plus profondément dans '
+        'mathematiques::avance, en partageant le préfixe commun mathematiques:: grâce aux '
+        'accolades. Cela évite d\'écrire deux lignes séparées (use mathematiques::addition; puis '
+        'use mathematiques::avance::carre;), qui fonctionneraient tout aussi bien mais de façon '
+        'plus répétitive. Une fois cet import fait, addition(2, 3) et carre(4) sont utilisables '
+        'directement dans main() sans préfixe.',
+  ),
 ];

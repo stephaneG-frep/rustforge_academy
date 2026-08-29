@@ -116,4 +116,70 @@ final exercisesLevel15 = <Exercise>[
         "que env::var (lecture) reste une fonction sûre (safe) : seules les fonctions qui modifient "
         "l'environnement (set_var, remove_var) nécessitent unsafe.",
   ),
+  Exercise(
+    id: 'ex-l-15-3-1',
+    type: ExerciseType.completerCode,
+    levelId: 'niveau-15',
+    title: "La méthode manquante sur DirEntry",
+    codeSnippet: 'use std::fs;\n'
+        '\n'
+        'fn main() -> std::io::Result<()> {\n'
+        '    for entree in fs::read_dir(".")? {\n'
+        '        let entree = entree?;\n'
+        '        if entree.____()?.is_dir() {\n'
+        '            println!("{} est un dossier", entree.file_name().to_string_lossy());\n'
+        '        }\n'
+        '    }\n'
+        '    Ok(())\n'
+        '}',
+    prompt:
+        "Complétez le nom de la méthode manquante (____) sur DirEntry qui permet d'obtenir ses "
+        "informations (type, taille...) sous la forme d'un Result<Metadata>.",
+    correctAnswer: "metadata",
+    explanation:
+        "entree.metadata() retourne un Result<Metadata>, qui expose ensuite is_dir(), is_file(), "
+        "len()...",
+    detailedCorrection:
+        "La méthode attendue est metadata(). DirEntry::metadata() retourne un "
+        "Result<std::fs::Metadata, io::Error> décrivant l'entrée (fichier, dossier ou lien "
+        "symbolique), sa taille, ses dates de modification, etc. Une fois ce Metadata obtenu (ici "
+        "propagé avec ?), on peut appeler is_dir() dessus pour savoir si l'entrée est un dossier. "
+        "D'autres noms auraient semblé plausibles mais sont incorrects : file_type() existe aussi "
+        "sur DirEntry mais retourne un Result<FileType> plus léger (sans taille ni dates), pas "
+        "directement compatible avec la chaîne .is_dir() telle qu'écrite ici sans changement, et "
+        "info() ou stats() ne font simplement pas partie de l'API de DirEntry.",
+  ),
+  Exercise(
+    id: 'ex-l-15-3-2',
+    type: ExerciseType.remettreOrdre,
+    levelId: 'niveau-15',
+    title: "Afficher le dossier courant et le dossier temporaire",
+    prompt:
+        "Remettez ces lignes dans l'ordre pour obtenir un programme qui affiche le dossier de "
+        "travail courant, puis le dossier temporaire du système.",
+    orderedLines: const [
+      'use std::env;',
+      'fn main() -> std::io::Result<()> {',
+      '    let dossier_courant = env::current_dir()?;',
+      '    println!("Dossier courant : {}", dossier_courant.display());',
+      '    println!("Dossier temporaire : {}", env::temp_dir().display());',
+      '    Ok(())',
+      '}',
+    ],
+    correctAnswer: 'use std::env;|fn main() -> std::io::Result<()> {|    let dossier_courant = '
+        'env::current_dir()?;|    println!("Dossier courant : {}", dossier_courant.display());'
+        '|    println!("Dossier temporaire : {}", env::temp_dir().display());|    Ok(())|}',
+    explanation:
+        "L'import précède la déclaration de main, puis on récupère et affiche le dossier courant "
+        "avant le dossier temporaire, et on termine par Ok(()) avant la dernière accolade.",
+    detailedCorrection:
+        "use std::env; doit être la toute première ligne pour importer le module. Vient ensuite "
+        "la signature fn main() -> std::io::Result<()> {, qui permet d'utiliser l'opérateur ? sur "
+        "current_dir(). La variable dossier_courant doit être obtenue avant d'être affichée dans "
+        "le println! suivant : l'ordre logique lecture-puis-affichage doit être respecté. L'appel "
+        "à env::temp_dir() n'a pas besoin d'être stocké dans une variable au préalable puisqu'il "
+        "ne peut pas échouer (pas de Result), il peut donc être utilisé directement dans son "
+        "println!. Enfin, Ok(()) doit être la dernière expression du corps de la fonction, avant "
+        "l'accolade fermante qui termine main.",
+  ),
 ];

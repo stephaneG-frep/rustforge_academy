@@ -132,4 +132,54 @@ final exercisesLevel14 = <Exercise>[
         "telecharger(\"b.txt\"), telecharger(\"c.txt\")) comme alternative plus concise, qui exécute "
         "les trois Future en concurrence sans créer de tâches séparées.",
   ),
+  Exercise(
+    id: 'ex-l-14-3-1',
+    type: ExerciseType.choisirType,
+    levelId: 'niveau-14',
+    title: "Le bon trait pour écrire sur un socket",
+    prompt:
+        "Quel trait faut-il importer pour pouvoir appeler .write_all(...).await sur un "
+        "tokio::net::TcpStream ?",
+    choices: const [
+      "std::io::Write",
+      "tokio::io::AsyncWriteExt",
+      "std::fmt::Write",
+      "tokio::net::TcpWriteExt",
+    ],
+    correctAnswer: '1',
+    explanation:
+        "write_all(...).await est une méthode asynchrone apportée par le trait tokio::io::AsyncWriteExt.",
+    detailedCorrection:
+        "La bonne réponse est tokio::io::AsyncWriteExt : c'est ce trait qui ajoute les méthodes "
+        "asynchrones write et write_all (entre autres) à tout type implémentant AsyncWrite, comme "
+        "TcpStream. La proposition std::io::Write est fausse : c'est le trait synchrone et "
+        "bloquant de la bibliothèque standard, ses méthodes ne retournent pas de Future et ne "
+        "peuvent pas être utilisées avec .await. std::fmt::Write est fausse également : ce trait "
+        "sert à écrire du texte formaté dans une String ou un buffer, sans rapport avec les E/S "
+        "réseau. tokio::net::TcpWriteExt n'existe pas dans Tokio : c'est un nom inventé qui "
+        "ressemble à AsyncWriteExt mais ne correspond à aucune API réelle.",
+  ),
+  Exercise(
+    id: 'ex-l-14-3-2',
+    type: ExerciseType.vraiFaux,
+    levelId: 'niveau-14',
+    title: "Le temps total avec tokio::join!",
+    prompt:
+        "Vrai ou faux : dans tokio::join!(recuperer_utilisateur(), recuperer_solde()), si "
+        "recuperer_utilisateur() met 200 ms et recuperer_solde() met 150 ms, le temps total "
+        "d'attente est d'environ 350 ms (200 + 150).",
+    choices: const ["Vrai", "Faux"],
+    correctAnswer: '1',
+    explanation:
+        "join! exécute les Future en concurrence, pas séquentiellement ; le temps total est "
+        "proche du plus long délai, pas de la somme.",
+    detailedCorrection:
+        "C'est Faux. tokio::join! démarre toutes les Future qu'on lui passe en concurrence sur la "
+        "tâche courante : les deux sleep internes progressent donc en même temps, pas l'un après "
+        "l'autre. Le temps total observé correspond au délai de la Future la plus longue, ici "
+        "200 ms pour recuperer_utilisateur(), et non à la somme des deux délais. Le total de "
+        "350 ms serait le résultat obtenu avec deux .await successifs et indépendants "
+        "(recuperer_utilisateur().await puis recuperer_solde().await), ce qui exécuterait les "
+        "opérations l'une après l'autre au lieu de les faire progresser ensemble.",
+  ),
 ];

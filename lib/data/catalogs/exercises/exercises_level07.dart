@@ -94,4 +94,91 @@ final exercisesLevel07 = <Exercise>[
         'utiliser la syntaxe turbofish `collect::<Vec<&i32>>()`. Une fois l\'un des deux ajouté, '
         'le compilateur sait précisément quoi construire.',
   ),
+  Exercise(
+    id: 'ex-l-7-3-1',
+    type: ExerciseType.qcm,
+    levelId: 'niveau-7',
+    title: 'Contains ou find ?',
+    prompt: 'Quelle méthode utiliser pour récupérer directement le premier nombre pair d\'un Vec<i32>, sans connaître sa position ?',
+    choices: const [
+      'v.contains(&0)',
+      'v.iter().find(|&&n| n % 2 == 0)',
+      'v.iter().position(|&n| n % 2 == 0)',
+      'v.contains_key(&0)',
+    ],
+    correctAnswer: '1',
+    explanation:
+        'find retourne directement Option<&T> pour le premier élément satisfaisant une condition arbitraire, ici être pair.',
+    detailedCorrection:
+        'La bonne réponse est v.iter().find(|&&n| n % 2 == 0) : find évalue une condition '
+        'arbitraire (ici, être pair) et retourne une référence vers le premier élément qui la '
+        'satisfait, sous forme d\'Option<&i32>. contains(&0) (1re réponse) ne teste que l\'égalité '
+        'stricte avec une valeur donnée, pas une condition générale comme la parité. position '
+        '(3e réponse) retourne l\'index du premier élément satisfaisant la condition, pas '
+        'l\'élément lui-même — ce n\'est pas ce qui est demandé ici. contains_key (4e réponse) '
+        'n\'existe que sur une HashMap, pas sur un Vec.',
+  ),
+  Exercise(
+    id: 'ex-l-7-3-2',
+    type: ExerciseType.predireSortie,
+    levelId: 'niveau-7',
+    title: 'Prédire la sortie : tri décroissant et dedup',
+    prompt: 'Que va afficher ce programme ?',
+    codeSnippet: 'fn main() {\n'
+        '    let mut valeurs = vec![4, 1, 3, 1, 2];\n'
+        '    valeurs.sort();\n'
+        '    valeurs.dedup();\n'
+        '    valeurs.sort_by(|a, b| b.cmp(a));\n'
+        '    println!("{:?}", valeurs);\n'
+        '}',
+    correctAnswer: '[4, 3, 2, 1]',
+    explanation:
+        'sort() trie en croissant [1,1,2,3,4], dedup() retire le doublon consécutif [1,2,3,4], '
+        'puis sort_by(b.cmp(a)) inverse en décroissant [4,3,2,1].',
+    detailedCorrection:
+        'Étape par étape : valeurs commence à [4, 1, 3, 1, 2]. sort() trie par ordre croissant '
+        'naturel : [1, 1, 2, 3, 4]. dedup() retire les doublons consécutifs : les deux 1 étant '
+        'désormais côte à côte, un seul est conservé, donnant [1, 2, 3, 4]. Enfin, '
+        'sort_by(|a, b| b.cmp(a)) trie en inversant la comparaison, ce qui produit un ordre '
+        'décroissant : [4, 3, 2, 1]. Le résultat final affiché est donc [4, 3, 2, 1].',
+  ),
+  Exercise(
+    id: 'ex-l-7-3-3',
+    type: ExerciseType.vraiFaux,
+    levelId: 'niveau-7',
+    title: 'Vrai ou faux : zip et longueurs différentes',
+    prompt: 'Vrai ou faux : si on utilise zip sur deux Vec de longueurs différentes (3 et 5 éléments), le programme panique à l\'exécution.',
+    choices: const ['Vrai', 'Faux'],
+    correctAnswer: '1',
+    explanation:
+        'zip s\'arrête silencieusement dès que le plus court des deux itérateurs est épuisé, sans jamais paniquer.',
+    detailedCorrection:
+        'C\'est faux. zip ne panique jamais à cause d\'une différence de longueur : il produit des '
+        'paires tant que LES DEUX itérateurs ont encore un élément à offrir, et s\'arrête '
+        'silencieusement dès que le plus court des deux est épuisé, en ignorant simplement les '
+        'éléments restants du plus long. Avec un Vec de 3 éléments et un Vec de 5 éléments, zip '
+        'produira exactement 3 paires, et les 2 derniers éléments du second Vec seront simplement '
+        'ignorés, sans aucune erreur ni panic.',
+  ),
+  Exercise(
+    id: 'ex-l-7-3-4',
+    type: ExerciseType.miniProbleme,
+    levelId: 'niveau-7',
+    title: 'Mini-problème : nettoyer une liste saisie par l\'utilisateur',
+    prompt:
+        'Écrivez une expression qui, à partir de la chaîne saisie = " pomme , poire ,kiwi ", produit un Vec<&str> contenant ["pomme", "poire", "kiwi"], sans espaces superflus.',
+    codeSnippet: 'let saisie = " pomme , poire ,kiwi ";\n'
+        'let fruits: Vec<&str> = /* à compléter */;',
+    correctAnswer: 'saisie.split(\',\').map(|s| s.trim()).collect()',
+    explanation:
+        'split(\',\') découpe sur la virgule, map(|s| s.trim()) retire les espaces de chaque morceau, collect() rassemble le tout dans un Vec<&str>.',
+    detailedCorrection:
+        'La solution consiste à enchaîner saisie.split(\',\').map(|s| s.trim()).collect() : '
+        'split(\',\') découpe la chaîne en sous-chaînes séparées par une virgule, produisant ici '
+        '" pomme ", " poire " et "kiwi " (avec leurs espaces superflus) ; map(|s| s.trim()) '
+        'applique .trim() à chacune de ces sous-chaînes pour retirer les espaces en début et fin ; '
+        'collect() rassemble enfin le résultat dans un Vec<&str>, annoté explicitement car '
+        'collect() est générique. Une erreur fréquente serait d\'oublier le .trim() après split, '
+        'laissant des espaces indésirables dans chaque élément du Vec final.',
+  ),
 ];

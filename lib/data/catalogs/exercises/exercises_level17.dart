@@ -100,4 +100,56 @@ final exercisesLevel17 = <Exercise>[
         'alternative plus douce est de garder calculer comme fonction dépréciée (#[deprecated] renvoyant vers '
         'calculer_total) le temps d\'une transition, avant de la supprimer réellement dans la version majeure suivante.',
   ),
+  Exercise(
+    id: 'ex-l-17-3-1',
+    type: ExerciseType.qcm,
+    levelId: 'niveau-17',
+    title: 'Package, crate ou module ?',
+    prompt: 'Un projet Cargo contient src/lib.rs, src/main.rs, et src/bin/second_outil.rs. Combien de crates ce package compile-t-il au total ?',
+    choices: const [
+      'Un seul crate : tout le dossier src/ forme un unique crate.',
+      'Deux crates : le crate bibliothèque (src/lib.rs) et le crate binaire principal (src/main.rs).',
+      'Trois crates : le crate bibliothèque (src/lib.rs), le crate binaire principal (src/main.rs), et le crate binaire src/bin/second_outil.rs.',
+      'Zéro crate : seul le package compte, la notion de crate n\'existe pas pour Cargo.',
+    ],
+    correctAnswer: '2',
+    explanation: 'src/lib.rs et src/main.rs sont chacun une racine de crate, et chaque fichier de src/bin/ ajoute un crate binaire supplémentaire : trois crates au total ici.',
+    detailedCorrection:
+        'La réponse correcte est C (index 2) : trois crates. src/lib.rs est la racine du crate bibliothèque, '
+        'src/main.rs est la racine du crate binaire principal (portant par défaut le même nom que le package), '
+        'et src/bin/second_outil.rs constitue un crate binaire supplémentaire et indépendant, compilé en un '
+        'exécutable séparé nommé second_outil. La réponse A est fausse : chaque racine de crate (main.rs, '
+        'lib.rs, chaque fichier de src/bin/) démarre bien un arbre de compilation distinct, ce n\'est pas un '
+        'unique bloc fusionné. La réponse B oublie le crate binaire supplémentaire de src/bin/. La réponse D '
+        'est fausse : la notion de crate est absolument centrale pour rustc, c\'est l\'unité qu\'il compile à '
+        'chaque invocation ; le package (décrit par Cargo.toml) est simplement le regroupement Cargo de un ou '
+        'plusieurs crates avec leurs métadonnées.',
+  ),
+  Exercise(
+    id: 'ex-l-17-3-2',
+    type: ExerciseType.trouverErreur,
+    levelId: 'niveau-17',
+    title: 'Pourquoi cargo publish échoue',
+    prompt: 'Vous lancez cargo publish sur ce Cargo.toml et Cargo refuse avec une erreur du type missing field `license`. Identifiez le problème et corrigez le Cargo.toml.',
+    codeSnippet:
+        '[package]\n'
+        'name = "boite_a_outils_rustforge"\n'
+        'version = "0.1.0"\n'
+        'edition = "2021"\n'
+        '\n'
+        '[dependencies]',
+    correctAnswer:
+        'Il manque les métadonnées obligatoires license (ou license-file) et description dans la section '
+        '[package] : crates.io refuse toute publication sans au moins ces informations.',
+    explanation: 'crates.io exige a minima license (ou license-file) et description avant d\'accepter une publication.',
+    detailedCorrection:
+        'Le Cargo.toml présenté ne contient que name, version et edition dans [package], mais crates.io '
+        'impose des métadonnées minimales pour qu\'une crate publiée soit exploitable et légalement '
+        'identifiable : au moins un champ license (ou license-file pour une licence non standard) et un champ '
+        'description. Sans eux, cargo publish s\'arrête avant même de tenter l\'upload, avec une erreur '
+        'explicite listant les champs manquants. La correction consiste à ajouter, par exemple, license = '
+        '"MIT" et description = "..." dans la section [package]. Il est également fortement recommandé (bien '
+        'que non bloquant) d\'ajouter repository, keywords et categories pour la découvrabilité de la crate sur '
+        'crates.io, mais ceux-ci ne provoquent pas d\'erreur s\'ils sont absents, contrairement à license et description.',
+  ),
 ];

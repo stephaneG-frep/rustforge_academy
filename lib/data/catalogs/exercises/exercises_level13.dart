@@ -121,4 +121,74 @@ final exercisesLevel13 = <Exercise>[
         "plusieurs threads. Cette vérification a lieu entièrement à la compilation, avant même "
         "l'exécution du programme.",
   ),
+  Exercise(
+    id: 'ex-l-13-3-1',
+    type: ExerciseType.comprendreErreur,
+    levelId: 'niveau-13',
+    title: "Rc capturé par un thread",
+    codeSnippet: 'use std::rc::Rc;\n'
+        'use std::thread;\n'
+        '\n'
+        'fn main() {\n'
+        '    let valeur = Rc::new(42);\n'
+        '    thread::spawn(move || {\n'
+        '        println!("{}", valeur);\n'
+        '    });\n'
+        '}',
+    prompt:
+        "Ce code ne compile pas avec une erreur mentionnant que Rc<i32> cannot be sent between "
+        "threads safely (le trait Send n'est pas implémenté pour Rc<i32>). Expliquez pourquoi, et "
+        "proposez une correction.",
+    correctAnswer:
+        "Rc<T> utilise un compteur de références non atomique, ce qui n'est pas thread-safe : "
+        "Rc<T> n'implémente donc pas Send, et thread::spawn exige que tout ce qui est capturé par "
+        "la closure soit Send + 'static. La correction consiste à remplacer Rc::new(42) par "
+        "Arc::new(42) : Arc utilise un compteur de références atomique et implémente Send (et "
+        "Sync), ce qui permet de le déplacer en toute sécurité vers un autre thread.",
+    explanation:
+        "Rc n'est pas Send à cause de son compteur non atomique ; il faut utiliser Arc pour du "
+        "code multithread.",
+    detailedCorrection:
+        "Le compilateur refuse ce code car la closure passée à thread::spawn capture valeur (un "
+        "Rc<i32>) par move, or thread::spawn exige que tout ce qui est capturé implémente Send. "
+        "Rc<T> a été volontairement conçu sans synchronisation interne (son compteur de références "
+        "est un simple entier non atomique) pour rester aussi rapide que possible en contexte "
+        "mono-thread ; il n'implémente donc ni Send ni Sync. Le compilateur détecte cette violation "
+        "à la compilation, avant même que le programme ne s'exécute, ce qui évite tout risque de "
+        "corruption du compteur de références par accès concurrent depuis deux threads différents. "
+        "La correction consiste simplement à remplacer Rc par Arc (Atomic Reference Counted), qui "
+        "utilise un compteur atomique et implémente Send + Sync, sans changer le reste du code.",
+  ),
+  Exercise(
+    id: 'ex-l-13-3-2',
+    type: ExerciseType.miniProbleme,
+    levelId: 'niveau-13',
+    title: "Choisir entre Mutex et RwLock",
+    prompt:
+        "Vous avez une configuration partagée entre de nombreux threads qui la lisent très "
+        "fréquemment, et un seul thread qui la met à jour occasionnellement. Quel outil de "
+        "synchronisation choisiriez-vous entre Mutex<Config> et RwLock<Config>, et pourquoi ? "
+        "Donnez un exemple d'utilisation avec Arc.",
+    correctAnswer:
+        "RwLock<Config> est préférable ici, car il autorise plusieurs lectures concurrentes sans "
+        "se bloquer mutuellement (via read()), contrairement à Mutex qui sérialise tous les accès "
+        "y compris entre lecteurs. Exemple : let config = Arc::new(RwLock::new(Config::default())); "
+        "puis, dans chaque thread lecteur, let lecteur = Arc::clone(&config); let valeur = "
+        "lecteur.read().unwrap(); pour lire, et config.write().unwrap() pour la mise à jour "
+        "occasionnelle.",
+    explanation:
+        "RwLock permet des lectures concurrentes, ce qui est idéal quand les lectures dominent "
+        "largement les écritures.",
+    detailedCorrection:
+        "Le profil d'accès décrit (beaucoup de lectures, très peu d'écritures) est exactement le "
+        "cas d'usage pour lequel RwLock a été conçu. Avec un Mutex<Config>, même deux threads qui "
+        "veulent seulement LIRE la configuration en même temps devraient se mettre en file "
+        "d'attente l'un derrière l'autre, ce qui gaspille du parallélisme inutilement. Avec un "
+        "RwLock<Config>, tous les lecteurs peuvent obtenir un accès en lecture (read()) "
+        "simultanément tant qu'aucun écrivain n'est actif ; seul le thread qui appelle write() "
+        "obtient un accès exclusif, et il attend que les lectures en cours se terminent. On "
+        "combine RwLock avec Arc exactement comme pour Mutex, car RwLock seul ne permet pas à "
+        "plusieurs threads d'en partager la propriété : Arc<RwLock<Config>> apporte le partage "
+        "de propriété (Arc) par-dessus la synchronisation lecture/écriture (RwLock).",
+  ),
 ];

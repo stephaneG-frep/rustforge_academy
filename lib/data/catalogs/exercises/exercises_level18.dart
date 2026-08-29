@@ -135,4 +135,113 @@ final exercisesLevel18 = <Exercise>[
         'généré en mémoire lors de la compilation et injecté directement dans l\'arbre syntaxique compilé — '
         'pour le voir, il faut un outil dédié comme cargo expand.',
   ),
+  Exercise(
+    id: 'ex-l-18-3-1',
+    type: ExerciseType.miniProbleme,
+    levelId: 'niveau-18',
+    title: 'Sécuriser un appel unsafe fn',
+    prompt: 'Cette fonction interne est marquée unsafe fn car elle suppose que l\'indice donné est valide. Expliquez pourquoi la fonction publique moyenne_deux_premiers ci-dessous est sûre à appeler, même si elle utilise unsafe en interne.',
+    codeSnippet:
+        'unsafe fn element_sans_verification(valeurs: &[i32], indice: usize) -> i32 {\n'
+        '    unsafe { *valeurs.get_unchecked(indice) }\n'
+        '}\n'
+        '\n'
+        'pub fn moyenne_deux_premiers(valeurs: &[i32]) -> Option<i32> {\n'
+        '    if valeurs.len() < 2 {\n'
+        '        return None;\n'
+        '    }\n'
+        '    // SAFETY: on vient de verifier que valeurs contient au moins 2 elements.\n'
+        '    let a = unsafe { element_sans_verification(valeurs, 0) };\n'
+        '    let b = unsafe { element_sans_verification(valeurs, 1) };\n'
+        '    Some((a + b) / 2)\n'
+        '}',
+    correctAnswer:
+        'moyenne_deux_premiers est sûre car elle vérifie explicitement la précondition (valeurs.len() < 2 '
+        'renvoie None avant tout appel unsafe) : au moment où element_sans_verification est appelée avec les '
+        'indices 0 et 1, le slice contient garanti au moins 2 éléments, donc aucun accès hors limites n\'est possible.',
+    explanation: 'La fonction publique vérifie la précondition exigée par la fonction unsafe interne AVANT de l\'appeler, ce qui rend l\'API externe totalement sûre malgré l\'usage interne d\'unsafe.',
+    detailedCorrection:
+        'Le principe est celui de l\'encapsulation d\'un contrat unsafe derrière une API publique sûre. '
+        'element_sans_verification est unsafe car elle utilise get_unchecked, qui ne vérifie PAS que l\'indice '
+        'est dans les limites du slice : l\'appeler avec un indice invalide est un comportement indéfini. '
+        'Cependant, moyenne_deux_premiers, elle-même une fonction SÛRE (pas de mot-clé unsafe dans sa '
+        'signature), commence par vérifier valeurs.len() < 2 et retourne None immédiatement si cette condition '
+        'est vraie. Cela signifie que les deux appels ultérieurs à element_sans_verification(valeurs, 0) et '
+        'element_sans_verification(valeurs, 1) ne peuvent être atteints QUE si valeurs.len() >= 2 est garanti '
+        '— la précondition de la fonction unsafe est donc toujours respectée au moment de l\'appel. C\'est '
+        'exactement l\'idiome recommandé en Rust : borner rigoureusement l\'usage d\'unsafe à l\'intérieur d\'une '
+        'fonction, puis exposer publiquement une API sûre qui vérifie tout ce qu\'il faut avant d\'atteindre le '
+        'code unsafe, de sorte qu\'aucun appelant externe ne puisse jamais déclencher de comportement indéfini via cette API publique.',
+  ),
+  Exercise(
+    id: 'ex-l-18-3-2',
+    type: ExerciseType.trouverErreur,
+    levelId: 'niveau-18',
+    title: 'Résoudre une ambiguïté entre deux traits',
+    prompt: 'Ce code ne compile pas : error[E0034]: multiple applicable items in scope. Identifiez la ligne fautive et corrigez-la avec la syntaxe adaptée.',
+    codeSnippet:
+        'trait Pilote {\n'
+        '    fn voler(&self) -> String {\n'
+        '        String::from("Le pilote fait voler l\'appareil")\n'
+        '    }\n'
+        '}\n'
+        '\n'
+        'trait Copilote {\n'
+        '    fn voler(&self) -> String {\n'
+        '        String::from("Le copilote prend les commandes")\n'
+        '    }\n'
+        '}\n'
+        '\n'
+        'struct Avion;\n'
+        'impl Pilote for Avion {}\n'
+        'impl Copilote for Avion {}\n'
+        '\n'
+        'fn main() {\n'
+        '    let avion = Avion;\n'
+        '    println!("{}", avion.voler());\n'
+        '}',
+    correctAnswer:
+        'avion.voler() est ambigu car Pilote et Copilote définissent tous deux une méthode voler pour Avion ; '
+        'il faut appeler explicitement Pilote::voler(&avion) ou Copilote::voler(&avion) (syntaxe pleinement '
+        'qualifiée) pour préciser laquelle utiliser.',
+    explanation: 'Quand deux traits en portée définissent une méthode de même nom pour le même type, la notation point (avion.voler()) est ambiguë et il faut désigner explicitement le trait voulu.',
+    detailedCorrection:
+        'La ligne fautive est println!("{}", avion.voler());. Avion implémente à la fois Pilote et Copilote, '
+        'et les deux définissent une méthode par défaut nommée voler. Le compilateur ne peut pas deviner '
+        'laquelle des deux vous voulez appeler via la simple notation avion.voler() : il rejette le programme '
+        'avec l\'erreur E0034 « multiple applicable items in scope ». La correction consiste à utiliser la '
+        'syntaxe de disambiguïsation, qui précise explicitement le trait concerné : Pilote::voler(&avion) ou '
+        'Copilote::voler(&avion) (équivalent à la syntaxe pleinement qualifiée <Avion as Pilote>::voler(&avion)). '
+        'Notez la différence avec un appel de méthode habituel : ici on appelle voler comme une fonction '
+        'associée au trait, en passant &avion explicitement comme premier argument (correspondant à &self), '
+        'plutôt que d\'utiliser la notation point.',
+  ),
+  Exercise(
+    id: 'ex-l-18-3-3',
+    type: ExerciseType.choisirType,
+    levelId: 'niveau-18',
+    title: 'Newtype ou alias pour empêcher une confusion d\'unités ?',
+    prompt: 'Vous voulez que le compilateur refuse tout code qui additionnerait par erreur une distance en kilomètres avec une distance en miles. Quelle déclaration choisir ?',
+    choices: const [
+      'type Kilometres = f64; et type Miles = f64;',
+      'struct Kilometres(f64); et struct Miles(f64);',
+      'let kilometres: f64 = 0.0; let miles: f64 = 0.0;',
+      'enum Distance { Kilometres(f64), Miles(f64) } utilisé partout sans jamais distinguer les deux variantes dans les signatures',
+    ],
+    correctAnswer: '1',
+    explanation: 'struct Kilometres(f64) et struct Miles(f64) (pattern newtype) créent deux types réellement distincts pour le compilateur, contrairement à un simple alias de type qui reste totalement interchangeable avec f64.',
+    detailedCorrection:
+        'La réponse correcte est B (index 1) : le pattern newtype, struct Kilometres(f64); et struct '
+        'Miles(f64);, crée deux types tuple struct réellement distincts aux yeux du compilateur, même s\'ils ont '
+        'exactement la même représentation mémoire (un seul champ f64). Une fonction attendant un paramètre '
+        'Kilometres refusera catégoriquement de compiler si on lui passe un Miles, et réciproquement : c\'est '
+        'exactement la protection recherchée. La réponse A est fausse : type Kilometres = f64; ne crée qu\'un '
+        'ALIAS, un simple synonyme — Kilometres et Miles resteraient tous deux strictement identiques à f64 et '
+        'interchangeables entre eux, sans aucune vérification supplémentaire. La réponse C est fausse pour la '
+        'même raison : deux variables f64 nommées différemment n\'offrent aucune garantie du compilateur, seul '
+        'le nom de variable (une convention humaine) les distingue. La réponse D introduirait un type unique '
+        'Distance mélangeant les deux unités dans une seule enum : cela n\'empêche pas non plus, à lui seul, de '
+        'comparer ou d\'additionner par erreur deux variantes différentes sans passer par un match explicite, '
+        'et complique inutilement l\'API par rapport à deux newtypes séparés et légers.',
+  ),
 ];

@@ -233,6 +233,121 @@ final level01 = LearningLevel(
               'd\'un retour à la ligne. Le projet est organisé par Cargo.toml + src/main.rs.',
           summary: 'Un projet Cargo = Cargo.toml + src/main.rs, avec fn main() comme point d\'entrée.',
         ),
+        Lesson(
+          id: 'l-1-2-3',
+          chapterId: 'n1-c2',
+          title: 'Installer Rust avec rustup, étape par étape',
+          objective: 'Savoir installer, vérifier et mettre à jour Rust sur sa machine.',
+          estimatedMinutes: 6,
+          introduction:
+              'L\'installation officielle de Rust passe toujours par rustup, quel que soit le système '
+              'd\'exploitation : c\'est le seul chemin d\'installation recommandé par l\'équipe Rust.',
+          explanation: const [
+            'Sur macOS et Linux, une seule commande shell (fournie sur rust-lang.org) télécharge et '
+                'exécute le script d\'installation de rustup. Sur Windows, on installe l\'exécutable '
+                'rustup-init.exe, qui vérifie au passage la présence des outils de compilation Visual '
+                'Studio nécessaires (MSVC) ou propose la chaîne GNU alternative.',
+            'Pendant l\'installation, rustup pose quelques questions (chaîne par défaut, modification '
+                'du PATH...) : le choix « installation par défaut » convient dans l\'immense majorité '
+                'des cas pour démarrer.',
+            'Une fois installé, il faut généralement ouvrir un nouveau terminal (ou recharger le '
+                'profil shell) pour que les commandes rustc, cargo et rustup soient reconnues, le temps '
+                'que la variable PATH mise à jour soit prise en compte.',
+            'rustup permet aussi d\'installer plusieurs toolchains en parallèle (stable, beta, nightly) '
+                'et de basculer de l\'une à l\'autre par projet avec un fichier rust-toolchain.toml, ou '
+                'globalement avec `rustup default nightly` par exemple.',
+          ],
+          analogy:
+              'rustup est à Rust ce qu\'un gestionnaire de versions Node (comme nvm) est à JavaScript : '
+              'il installe, mais surtout il permet de gérer plusieurs versions sans tout réinstaller à la main.',
+          codeExample: const CodeExample(
+            caption: 'Vérifier et maintenir son installation',
+            code: 'rustup show\n'
+                'rustup update\n'
+                'rustc --version\n'
+                'cargo --version',
+            lineNotes: [
+              LineNote(line: 1, explanation: 'Affiche la toolchain active et son état.'),
+              LineNote(line: 2, explanation: 'Met à jour rustup lui-même ainsi que toutes les toolchains installées.'),
+              LineNote(line: 3, explanation: 'Confirme la version du compilateur réellement utilisée.'),
+            ],
+          ),
+          keyPoints: const [
+            'rustup est l\'unique méthode d\'installation officiellement recommandée.',
+            'Un nouveau terminal est parfois nécessaire après l\'installation pour que le PATH soit à jour.',
+            '`rustup update` maintient Rust à jour ; `rustup show` affiche l\'état actuel.',
+          ],
+          warnings: const [
+            'Installer Rust via le gestionnaire de paquets du système (apt, etc.) fonctionne, mais '
+                'rend les mises à jour et la gestion multi-toolchain plus difficiles : rustup reste préférable.',
+          ],
+          commonMistakes: const [
+            'Ne pas ouvrir un nouveau terminal après l\'installation, puis conclure à tort que « Rust ne s\'installe pas ».',
+          ],
+          devTip: 'En cas de doute sur votre installation, `rustup show` donne en une seule commande tout ce qu\'il faut savoir : toolchain active, cible, chemin.',
+          exerciseId: 'ex-l-1-2-3',
+          correction:
+              'rustup est l\'outil officiel d\'installation et de gestion des versions de Rust ; '
+              '`rustup update` maintient l\'installation à jour, `rustup show` affiche son état.',
+          summary: 'Rust s\'installe toujours via rustup, qui gère aussi les mises à jour et les multiples toolchains.',
+        ),
+        Lesson(
+          id: 'l-1-2-4',
+          chapterId: 'n1-c2',
+          title: 'Compiler puis exécuter : build, run et check',
+          objective: 'Distinguer clairement compilation et exécution, et choisir la bonne commande Cargo selon le besoin.',
+          estimatedMinutes: 6,
+          introduction:
+              'Compiler et exécuter sont deux étapes distinctes : Cargo propose plusieurs commandes '
+              'selon que l\'on veut seulement vérifier, produire un binaire, ou l\'exécuter directement.',
+          explanation: const [
+            '`cargo build` COMPILE le projet et produit un binaire dans `target/debug/` (ou `target/release/` '
+                'avec `--release`), mais ne l\'exécute pas. C\'est utile pour préparer un binaire à distribuer '
+                'ou tester ailleurs.',
+            '`cargo run` compile PUIS exécute immédiatement le binaire produit : c\'est la commande la '
+                'plus utilisée au quotidien pendant le développement.',
+            '`cargo check` va plus vite que les deux précédentes : il vérifie que le code compile '
+                '(erreurs de types, de syntaxe, de borrow checker) SANS générer de binaire final. '
+                'C\'est la commande à utiliser en boucle pendant que vous écrivez du code.',
+            'Le mode `--release` active les optimisations du compilateur (code plus rapide, mais '
+                'compilation plus longue) : à réserver au binaire final, pas au développement quotidien '
+                'où la vitesse de compilation prime.',
+          ],
+          analogy:
+              'cargo check, c\'est relire une lettre pour vérifier l\'orthographe sans l\'imprimer ; '
+              'cargo build, c\'est l\'imprimer ; cargo run, c\'est l\'imprimer ET l\'envoyer aussitôt.',
+          codeExample: const CodeExample(
+            caption: 'Les trois commandes, du plus rapide au plus complet',
+            code: 'cargo check   # vérifie sans rien produire : le plus rapide\n'
+                'cargo build   # compile et produit target/debug/mon_projet\n'
+                'cargo run     # compile (si besoin) puis exécute\n'
+                'cargo build --release   # compile avec optimisations, plus lent',
+            lineNotes: [
+              LineNote(line: 1, explanation: 'Idéal en boucle pendant l\'écriture du code : quasi instantané.'),
+              LineNote(line: 3, explanation: 'La commande la plus utilisée au quotidien pour tester son programme.'),
+              LineNote(line: 4, explanation: 'Réservé à la version finale : optimisée mais plus longue à compiler.'),
+            ],
+          ),
+          keyPoints: const [
+            'cargo check = vérifie sans produire de binaire (le plus rapide).',
+            'cargo build = compile et produit un binaire, sans l\'exécuter.',
+            'cargo run = compile puis exécute immédiatement.',
+            '--release active les optimisations, au prix d\'une compilation plus longue.',
+          ],
+          warnings: const [
+            'Ne testez jamais les performances réelles d\'un programme Rust en mode debug (sans '
+                '--release) : le code non optimisé peut être plusieurs fois plus lent.',
+          ],
+          commonMistakes: const [
+            'Utiliser cargo run à chaque petite modification alors que cargo check suffirait et serait bien plus rapide.',
+          ],
+          devTip: 'Réservez cargo run pour quand vous avez réellement besoin de voir le programme s\'exécuter ; cargo check pour tout le reste.',
+          exerciseId: 'ex-l-1-2-4',
+          correction:
+              'cargo check vérifie sans compiler de binaire complet (rapide), cargo build compile sans '
+              'exécuter, cargo run compile puis exécute : trois commandes pour trois besoins différents.',
+          summary: 'Compiler (build) et exécuter (run) sont deux étapes séparées ; check permet de vérifier sans payer le coût de la compilation complète.',
+        ),
       ],
     ),
   ],

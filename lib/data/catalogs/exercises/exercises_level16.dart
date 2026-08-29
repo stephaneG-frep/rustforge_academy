@@ -112,4 +112,34 @@ final exercisesLevel16 = <Exercise>[
         'gardant la possibilité de les exécuter volontairement, par exemple dans une pipeline d\'intégration '
         'continue nocturne.',
   ),
+  Exercise(
+    id: 'ex-l-16-3-1',
+    type: ExerciseType.remettreOrdre,
+    levelId: 'niveau-16',
+    title: 'Structurer un test avec Arrange-Act-Assert',
+    prompt: 'Remettez dans l\'ordre logique ces lignes pour former un test bien structuré selon le principe Arrange-Act-Assert.',
+    orderedLines: const [
+      'let mut compte = CompteBancaire { solde: 100 };',
+      'let resultat = compte.retirer(30);',
+      'assert!(resultat.is_ok());',
+      'assert_eq!(compte.solde, 70);',
+    ],
+    correctAnswer:
+        'let mut compte = CompteBancaire { solde: 100 };|'
+        'let resultat = compte.retirer(30);|'
+        'assert!(resultat.is_ok());|'
+        'assert_eq!(compte.solde, 70);',
+    explanation: 'Arrange prépare l\'état initial, Act déclenche l\'action unique testée, Assert vérifie le résultat obtenu.',
+    detailedCorrection:
+        'L\'ordre logique reproduit exactement les trois phases Arrange-Act-Assert. D\'abord Arrange : '
+        'let mut compte = CompteBancaire { solde: 100 }; construit l\'état initial nécessaire, sans lequel '
+        'aucune des lignes suivantes n\'aurait de sens (on ne peut pas retirer d\'argent d\'un compte qui '
+        'n\'existe pas encore). Ensuite Act : let resultat = compte.retirer(30); déclenche l\'unique action '
+        'testée et capture son résultat dans une variable, pour pouvoir l\'examiner ensuite. Enfin Assert, en '
+        'deux temps : assert!(resultat.is_ok()); vérifie que l\'opération a réussi, puis assert_eq!(compte.solde, '
+        '70); vérifie l\'effet de bord attendu (le solde a bien diminué de 30). Inverser Act et Assert n\'aurait '
+        'aucun sens : on ne peut pas vérifier resultat avant que compte.retirer(30) ait été appelé et ait '
+        'produit une valeur à examiner. De même, vérifier le solde avant d\'avoir appelé retirer testerait '
+        'l\'état initial au lieu de l\'effet de l\'opération.',
+  ),
 ];

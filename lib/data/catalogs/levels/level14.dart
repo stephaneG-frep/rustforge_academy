@@ -378,5 +378,203 @@ final level14 = LearningLevel(
         ),
       ],
     ),
+    Chapter(
+      id: 'n14-c3',
+      levelId: 'niveau-14',
+      title: "Réseau asynchrone et composition de Future",
+      description:
+          "Faire des appels réseau avec Tokio, puis composer plusieurs opérations asynchrones "
+          "avec join! et select!.",
+      lessons: [
+        Lesson(
+          id: 'l-14-3-1',
+          chapterId: 'n14-c3',
+          title: "Appels réseau asynchrones avec Tokio",
+          objective: "Savoir ouvrir une connexion réseau asynchrone avec tokio::net::TcpStream et échanger des données sans bloquer le thread.",
+          estimatedMinutes: 9,
+          introduction:
+              "Tokio fournit des équivalents asynchrones des primitives réseau de std::net, comme "
+              "TcpStream, pour faire des appels réseau sans bloquer le thread.",
+          explanation: const [
+            "tokio::net::TcpStream est l'équivalent asynchrone de std::net::TcpStream : il permet "
+                "d'ouvrir une connexion TCP sans bloquer le thread pendant l'établissement de la "
+                "connexion, l'envoi ou la réception de données.",
+            "Les traits AsyncReadExt et AsyncWriteExt ajoutent des méthodes comme read_to_end, "
+                "read, write_all ou write, chacune retournant une Future à .await, contrairement "
+                "aux méthodes bloquantes read/write de std::io::Read et std::io::Write.",
+            "Comme toute opération réseau, une connexion peut échouer (hôte injoignable, connexion "
+                "refusée, timeout) : chaque appel retourne un Result, et l'opérateur ? propage "
+                "l'erreur immédiatement vers l'appelant, exactement comme pour les fichiers vus au "
+                "niveau précédent.",
+            "Ces primitives réseau bas niveau sont rarement utilisées directement en pratique pour "
+                "du HTTP : des crates comme reqwest (basées sur Tokio) offrent une API bien plus "
+                "haut niveau pour faire des requêtes HTTP, gérer les redirections, le JSON, etc. "
+                "TcpStream reste néanmoins la brique fondamentale sur laquelle ces bibliothèques "
+                "s'appuient.",
+          ],
+          analogy:
+              "Un TcpStream asynchrone, c'est comme passer un appel téléphonique sans bloquer la "
+              "ligne pendant que ça sonne : on peut continuer à faire autre chose en attendant que "
+              "quelqu'un décroche, au lieu de rester figé le combiné à l'oreille.",
+          codeExample: const CodeExample(
+            caption: "Envoyer une requête HTTP brute via TcpStream",
+            code: 'use tokio::io::{AsyncReadExt, AsyncWriteExt};\n'
+                'use tokio::net::TcpStream;\n'
+                '\n'
+                '#[tokio::main]\n'
+                'async fn main() -> std::io::Result<()> {\n'
+                '    let mut connexion = TcpStream::connect("example.com:80").await?;\n'
+                '\n'
+                '    let requete = "GET / HTTP/1.1\\r\\nHost: example.com\\r\\nConnection: close\\r\\n\\r\\n";\n'
+                '    connexion.write_all(requete.as_bytes()).await?;\n'
+                '\n'
+                '    let mut reponse = Vec::new();\n'
+                '    connexion.read_to_end(&mut reponse).await?;\n'
+                '\n'
+                '    println!("Réponse reçue : {} octets", reponse.len());\n'
+                '    Ok(())\n'
+                '}',
+            lineNotes: [
+              LineNote(line: 1, explanation: "AsyncReadExt et AsyncWriteExt fournissent les méthodes asynchrones read_to_end et write_all."),
+              LineNote(line: 6, explanation: "TcpStream::connect ouvre la connexion de façon asynchrone ; .await puis ? gèrent l'attente et l'échec éventuel."),
+              LineNote(line: 9, explanation: "write_all envoie tous les octets de la requête sur le socket, sans bloquer le thread."),
+              LineNote(line: 12, explanation: "read_to_end lit la réponse jusqu'à la fermeture de la connexion, grâce à Connection: close."),
+            ],
+          ),
+          keyPoints: const [
+            "tokio::net::TcpStream est l'équivalent asynchrone de std::net::TcpStream, à utiliser "
+                "avec .await.",
+            "AsyncReadExt et AsyncWriteExt ajoutent des méthodes comme read_to_end et write_all, "
+                "non bloquantes.",
+            "Pour du HTTP en pratique, on utilise généralement une crate haut niveau comme reqwest "
+                "plutôt que TcpStream directement.",
+          ],
+          warnings: const [
+            "Une opération réseau asynchrone peut rester en Pending longtemps (latence réseau) : "
+                "pensez à ajouter un timeout, par exemple avec tokio::time::timeout, pour éviter "
+                "d'attendre indéfiniment.",
+            "read_to_end attend que la connexion soit fermée par le serveur pour terminer : sans "
+                "Connection: close, cet appel peut ne jamais se terminer avec un serveur HTTP/1.1 "
+                "persistant.",
+          ],
+          commonMistakes: const [
+            "Utiliser std::net::TcpStream (bloquant) dans une fonction async par erreur, ce qui "
+                "bloque tout le thread du runtime Tokio pendant l'opération réseau.",
+            "Oublier .await après write_all ou read_to_end, ce qui ne fait que construire la "
+                "Future sans jamais réellement envoyer ou lire de données.",
+          ],
+          devTip:
+              "Pour du HTTP simple, préférez la crate reqwest (async, basée sur Tokio) à la "
+              "manipulation manuelle de TcpStream : gérer soi-même le protocole HTTP est une "
+              "source d'erreurs.",
+          exerciseId: 'ex-l-14-3-1',
+          correction:
+              "connexion.write_all(...).await envoie la requête HTTP brute sur le socket TCP de "
+              "façon asynchrone ; connexion.read_to_end(...).await lit ensuite la réponse jusqu'à "
+              "la fermeture de la connexion (grâce à Connection: close), sans jamais bloquer le "
+              "thread du runtime Tokio pendant les échanges réseau.",
+          summary:
+              "tokio::net::TcpStream et les traits AsyncReadExt/AsyncWriteExt permettent de faire "
+              "des appels réseau asynchrones sans bloquer le thread ; pour du HTTP applicatif, une "
+              "crate comme reqwest reste préférable en pratique.",
+        ),
+        Lesson(
+          id: 'l-14-3-2',
+          chapterId: 'n14-c3',
+          title: "Composer des opérations asynchrones avec join! et select!",
+          objective: "Savoir exécuter plusieurs Future en concurrence avec tokio::join! et comprendre le rôle de tokio::select!.",
+          estimatedMinutes: 8,
+          introduction:
+              "tokio::join! permet d'exécuter plusieurs opérations asynchrones en concurrence sans "
+              "créer de tâches séparées avec spawn.",
+          explanation: const [
+            "tokio::join!(fut1, fut2, ...) exécute plusieurs Future en concurrence sur le thread "
+                "courant, sans créer de tâches séparées comme tokio::spawn : il attend que toutes "
+                "se terminent, puis retourne un tuple contenant chacun de leurs résultats, dans "
+                "l'ordre où elles ont été passées.",
+            "Contrairement à écrire fut1.await puis fut2.await successivement, ce qui les exécute "
+                "l'une après l'autre, tokio::join! les fait progresser ensemble : dans l'exemple, "
+                "le temps total est proche du maximum des deux délais, pas de leur somme.",
+            "tokio::select! est un autre outil de composition : il exécute plusieurs Future en "
+                "concurrence mais s'arrête dès que la première d'entre elles se termine, annulant "
+                "les autres. Il est très utilisé pour implémenter des timeouts (attendre soit un "
+                "résultat, soit l'expiration d'un délai) ou pour réagir au premier de plusieurs "
+                "événements possibles.",
+            "Contrairement à tokio::spawn, ni join! ni select! ne créent de tâche indépendante : "
+                "les Future combinées restent gérées dans la fonction courante, ce qui évite le "
+                "coût de la création de tâches quand on n'a pas besoin qu'elles survivent "
+                "indépendamment.",
+          ],
+          analogy:
+              "tokio::join!, c'est envoyer deux coursiers chercher deux colis différents en même "
+              "temps et attendre qu'ils soient tous les deux revenus ; tokio::select!, c'est "
+              "plutôt lancer les deux coursiers mais agir dès que le premier revient, sans "
+              "attendre l'autre.",
+          codeExample: const CodeExample(
+            caption: "Récupérer deux informations indépendantes en concurrence",
+            code: 'use tokio::time::{sleep, Duration};\n'
+                '\n'
+                'async fn recuperer_utilisateur() -> String {\n'
+                '    sleep(Duration::from_millis(200)).await;\n'
+                '    String::from("Alice")\n'
+                '}\n'
+                '\n'
+                'async fn recuperer_solde() -> u32 {\n'
+                '    sleep(Duration::from_millis(150)).await;\n'
+                '    42\n'
+                '}\n'
+                '\n'
+                '#[tokio::main]\n'
+                'async fn main() {\n'
+                '    let (utilisateur, solde) = tokio::join!(recuperer_utilisateur(), recuperer_solde());\n'
+                '    println!("{} a un solde de {} jetons.", utilisateur, solde);\n'
+                '}',
+            lineNotes: [
+              LineNote(line: 3, explanation: "recuperer_utilisateur simule un appel de 200 ms."),
+              LineNote(line: 8, explanation: "recuperer_solde simule un appel plus court, de 150 ms."),
+              LineNote(
+                line: 15,
+                explanation: "tokio::join! exécute les deux Future en concurrence et attend qu'elles soient toutes les deux terminées.",
+              ),
+            ],
+          ),
+          keyPoints: const [
+            "tokio::join!(fut1, fut2) exécute plusieurs Future en concurrence sur la tâche "
+                "courante et retourne un tuple de leurs résultats une fois toutes terminées.",
+            "Le temps total avec join! est proche du plus long des délais, pas de leur somme, "
+                "contrairement à des .await successifs.",
+            "tokio::select! s'arrête dès que la première Future se termine, très utile pour des "
+                "timeouts.",
+          ],
+          warnings: const [
+            "join! et select! ne créent pas de tâche indépendante (contrairement à spawn) : si la "
+                "fonction courante est abandonnée, les Future en cours le sont aussi.",
+            "Avec select!, les branches non terminées sont annulées (leur exécution est "
+                "interrompue) : assurez-vous que cela ne laisse pas de ressource dans un état "
+                "incohérent.",
+          ],
+          commonMistakes: const [
+            "Utiliser plusieurs .await successifs en pensant obtenir de la concurrence, alors que "
+                "tokio::join! est nécessaire pour cela sans passer par spawn.",
+            "Confondre tokio::join! (attend toutes les Future) avec tokio::select! (s'arrête à la "
+                "première terminée) : ce sont deux sémantiques opposées.",
+          ],
+          devTip:
+              "Utilisez tokio::join! quand vous avez besoin de tous les résultats, et "
+              "tokio::select! quand vous voulez réagir au premier événement disponible, souvent "
+              "combiné à tokio::time::timeout.",
+          exerciseId: 'ex-l-14-3-2',
+          correction:
+              "tokio::join! lance recuperer_utilisateur() et recuperer_solde() en concurrence sur "
+              "la même tâche ; comme les deux sleep progressent en parallèle, le programme attend "
+              "environ 200 ms (le plus long des deux délais) plutôt que 350 ms, puis affiche les "
+              "deux résultats une fois obtenus.",
+          summary:
+              "tokio::join! exécute plusieurs Future en concurrence et attend tous leurs résultats "
+              "; tokio::select! s'arrête dès que la première se termine — deux outils de "
+              "composition sans passer par spawn.",
+        ),
+      ],
+    ),
   ],
 );

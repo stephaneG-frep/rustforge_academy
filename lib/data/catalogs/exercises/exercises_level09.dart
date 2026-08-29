@@ -133,4 +133,62 @@ final exercisesLevel09 = <Exercise>[
         "seul, sans Box, ne fonctionnerait pas non plus : un trait object nu n'a pas de taille "
         "connue à la compilation, il doit être placé derrière un pointeur comme Box, &, ou Rc.",
   ),
+  const Exercise(
+    id: 'ex-l-9-3-1',
+    type: ExerciseType.vraiFaux,
+    levelId: 'niveau-9',
+    title: 'Fonction associée ou méthode ?',
+    prompt:
+        "Affirmation : « En Rust, on peut appeler une fonction associée comme une méthode, avec "
+        "la syntaxe valeur.fonction_associee(), du moment qu'elle est définie dans le bloc impl "
+        "du type. »",
+    choices: ['Vrai', 'Faux'],
+    correctAnswer: '1',
+    explanation:
+        "Une fonction associée n'a pas de paramètre self : elle ne peut être appelée que via Type::fonction(), jamais via une instance.",
+    detailedCorrection:
+        "L'affirmation est fausse. Ce qui distingue une fonction associée d'une méthode n'est pas "
+        "l'endroit où elle est déclarée (les deux vivent dans le même bloc impl), mais la présence "
+        "ou non d'un paramètre self. Une fonction associée comme `fn new(largeur: f64, hauteur: "
+        "f64) -> Self` n'a pas de self : elle s'appelle uniquement via le type, `Rectangle::new(4.0, "
+        "3.0)`. Écrire `rect.new(4.0, 3.0)` ne compile pas, car Rust chercherait une méthode nommée "
+        "new prenant self en premier paramètre, ce qui n'existe pas ici. Seules les fonctions qui "
+        "prennent self, &self ou &mut self peuvent être appelées avec la syntaxe valeur.methode().",
+  ),
+  const Exercise(
+    id: 'ex-l-9-3-2',
+    type: ExerciseType.comprendreErreur,
+    levelId: 'niveau-9',
+    title: "Comprendre une erreur : Display manquant",
+    prompt:
+        "Ce code ne compile pas ; l'erreur mentionne « `Temperature` doesn't implement "
+        "`std::fmt::Display` ». Expliquez pourquoi, et proposez deux corrections possibles.",
+    codeSnippet: 'struct Temperature {\n'
+        '    celsius: f64,\n'
+        '}\n'
+        '\n'
+        'fn main() {\n'
+        '    let mesure = Temperature { celsius: 36.6 };\n'
+        '    println!("{}", mesure);\n'
+        '}',
+    correctAnswer:
+        "Temperature n'implémente ni Display ni Debug : println!(\"{}\", ...) exige "
+        "spécifiquement Display. Deux corrections possibles : (1) implémenter manuellement `impl "
+        "fmt::Display for Temperature { ... }` si l'on veut garder {} ; (2) ajouter "
+        "#[derive(Debug)] sur Temperature et afficher avec {:?} au lieu de {} si un simple rendu "
+        "de débogage suffit.",
+    explanation:
+        "{} appelle Display, qui doit toujours être implémenté manuellement ; {:?} appelle Debug, qui peut être dérivé automatiquement.",
+    detailedCorrection:
+        "La macro println! avec {} exige que le type affiché implémente le trait Display. Ici, "
+        "Temperature n'implémente ni Display ni Debug : aucun des deux n'a été ajouté (pas de "
+        "#[derive(Debug)], pas d'impl fmt::Display manuel). Le compilateur refuse donc de "
+        "compiler et indique précisément quel trait manque. Il existe deux corrections idiomatiques "
+        ": écrire soi-même `impl fmt::Display for Temperature { fn fmt(&self, f: &mut "
+        "fmt::Formatter) -> fmt::Result { write!(f, \"{:.1}°C\", self.celsius) } }` pour garder un "
+        "affichage {} soigné destiné à l'utilisateur ; ou, si un simple affichage de débogage "
+        "suffit, ajouter #[derive(Debug)] au-dessus de la struct et remplacer {} par {:?} dans "
+        "println!. Les deux solutions sont valides, le choix dépend de si l'affichage est destiné "
+        "au développeur (Debug) ou à l'utilisateur final (Display).",
+  ),
 ];

@@ -113,4 +113,69 @@ final exercisesLevel11 = <Exercise>[
         "en dehors de ses accolades, produirait soit une erreur de compilation (index et note "
         "n'existeraient pas encore), soit un affichage unique au lieu d'un affichage par élève.",
   ),
+  const Exercise(
+    id: 'ex-l-11-3-1',
+    type: ExerciseType.predireSortie,
+    levelId: 'niveau-11',
+    title: 'Un itérateur maison utilisé avec sum()',
+    prompt: "Quelle est la sortie de ce programme ?",
+    codeSnippet: 'struct Compteur {\n'
+        '    valeur: u32,\n'
+        '    limite: u32,\n'
+        '}\n'
+        '\n'
+        'impl Compteur {\n'
+        '    fn jusqua(limite: u32) -> Self {\n'
+        '        Compteur { valeur: 0, limite }\n'
+        '    }\n'
+        '}\n'
+        '\n'
+        'impl Iterator for Compteur {\n'
+        '    type Item = u32;\n'
+        '\n'
+        '    fn next(&mut self) -> Option<u32> {\n'
+        '        if self.valeur < self.limite {\n'
+        '            self.valeur += 1;\n'
+        '            Some(self.valeur)\n'
+        '        } else {\n'
+        '            None\n'
+        '        }\n'
+        '    }\n'
+        '}\n'
+        '\n'
+        'fn main() {\n'
+        '    let somme: u32 = Compteur::jusqua(4).sum();\n'
+        '    println!("{}", somme);\n'
+        '}',
+    correctAnswer: '10',
+    explanation:
+        "Compteur::jusqua(4) produit successivement 1, 2, 3, 4 via next() ; sum() additionne toutes ces valeurs.",
+    detailedCorrection:
+        "sum() appelle next() en boucle jusqu'à recevoir None. Au départ, valeur vaut 0 et limite "
+        "vaut 4. Premier appel : valeur < limite (0 < 4), donc valeur devient 1 et next() retourne "
+        "Some(1). Deuxième appel : valeur devient 2, Some(2). Troisième : valeur devient 3, "
+        "Some(3). Quatrième : valeur devient 4, Some(4). Cinquième appel : valeur (4) n'est plus "
+        "strictement inférieure à limite (4), donc next() retourne None et sum() s'arrête. La "
+        "somme accumulée est 1 + 2 + 3 + 4 = 10, affiché tel quel par println!.",
+  ),
+  const Exercise(
+    id: 'ex-l-11-3-2',
+    type: ExerciseType.qcm,
+    levelId: 'niveau-11',
+    title: "L'ordre de skip et take",
+    prompt:
+        "Que produit `vec![1, 2, 3, 4, 5].iter().skip(1).take(2).copied().collect::<Vec<i32>>()` ?",
+    choices: ['[1, 2]', '[2, 3]', '[4, 5]', '[1, 2, 3, 4, 5]'],
+    correctAnswer: '1',
+    explanation:
+        "skip(1) retire le premier élément (1), puis take(2) garde les deux éléments suivants parmi ce qui reste (2 et 3).",
+    detailedCorrection:
+        "La réponse correcte est [2, 3]. skip(1) parcourt le vecteur [1, 2, 3, 4, 5] et ignore son "
+        "premier élément (1), laissant un itérateur qui commence à 2 : [2, 3, 4, 5]. take(2) "
+        "prend ensuite les deux premiers éléments de CE qui reste, soit 2 et 3. La réponse [1, 2] "
+        "correspondrait à take(2) appliqué directement sans skip. La réponse [4, 5] correspondrait "
+        "plutôt à skip(3).take(2), ou à un take appliqué après avoir ignoré trois éléments. La "
+        "réponse [1, 2, 3, 4, 5] ignore complètement l'effet de skip et take, qui limitent tous "
+        "deux le nombre d'éléments produits par la chaîne.",
+  ),
 ];

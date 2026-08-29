@@ -56,4 +56,28 @@ final exercisesLevel01 = <Exercise>[
     detailedCorrection:
         'En Rust, println! est une macro (notez le !), pas une fonction classique. Écrire println(...) sans le point d\'exclamation provoque une erreur de compilation du type "cannot find function println in this scope" ou "help: use ! to invoke macro". La correction consiste simplement à ajouter le ! : println!("Bonjour, RustForge !");',
   ),
+  Exercise(
+    id: 'ex-l-1-2-3',
+    type: ExerciseType.qcm,
+    levelId: 'niveau-1',
+    title: 'Installer et maintenir Rust',
+    prompt: 'Quelle commande met à jour rustup et toutes les toolchains Rust installées ?',
+    choices: const ['rustc --update', 'cargo update', 'rustup update', 'cargo upgrade'],
+    correctAnswer: 'rustup update',
+    explanation: 'rustup gère les toolchains : c\'est donc lui, et non cargo ou rustc, qui les met à jour.',
+    detailedCorrection:
+        'rustup update est la commande correcte : elle met à jour rustup lui-même ainsi que toutes les toolchains Rust installées (stable, beta, nightly...). cargo update existe bien mais met à jour les DÉPENDANCES d\'un projet (dans Cargo.lock), pas le compilateur. rustc --update et cargo upgrade n\'existent pas.',
+  ),
+  Exercise(
+    id: 'ex-l-1-2-4',
+    type: ExerciseType.choisirType,
+    levelId: 'niveau-1',
+    title: 'Choisir la bonne commande Cargo',
+    prompt: 'Vous voulez juste vérifier que votre code compile, le plus vite possible, sans produire de binaire ni l\'exécuter. Quelle commande utilisez-vous ?',
+    choices: const ['cargo run', 'cargo build', 'cargo check', 'cargo build --release'],
+    correctAnswer: 'cargo check',
+    explanation: 'cargo check vérifie la compilation sans générer de binaire final : c\'est la commande la plus rapide pour ce besoin.',
+    detailedCorrection:
+        'cargo check est fait exactement pour ce cas : il fait tourner l\'analyse du compilateur (types, borrow checker, syntaxe) mais s\'arrête avant de générer le binaire final, ce qui le rend nettement plus rapide. cargo build produit un binaire (plus lent, inutile ici), cargo run compile ET exécute (encore plus de travail), et cargo build --release ajoute en plus des optimisations coûteuses en temps de compilation.',
+  ),
 ];

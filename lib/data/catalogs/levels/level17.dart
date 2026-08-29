@@ -347,5 +347,188 @@ final level17 = LearningLevel(
         ),
       ],
     ),
+    Chapter(
+      id: 'n17-c3',
+      levelId: 'niveau-17',
+      title: 'Crates et publication en détail',
+      description: 'Ce qu\'est un crate Rust (binaire ou bibliothèque), et le déroulé complet de la publication d\'une crate sur crates.io.',
+      lessons: [
+        Lesson(
+          id: 'l-17-3-1',
+          chapterId: 'n17-c3',
+          title: 'Qu\'est-ce qu\'un crate ?',
+          objective: 'Distinguer crate binaire et crate bibliothèque, comprendre la racine de crate, et savoir organiser plusieurs binaires dans un même paquet.',
+          estimatedMinutes: 7,
+          introduction:
+              'En Rust, le mot « crate » désigne l\'unité de compilation la plus élémentaire : chaque fois '
+              'que rustc compile quelque chose, il compile un crate.',
+          explanation: const [
+            'Un crate est soit un crate BINAIRE (il contient fn main() et produit un exécutable), soit un '
+                'crate BIBLIOTHÈQUE (pas de main(), il expose des fonctionnalités destinées à être utilisées par '
+                'd\'autres crates, compilées sous forme de .rlib).',
+            'La racine de crate est le fichier de départ de son arbre de modules : src/main.rs est la racine '
+                'du crate binaire, src/lib.rs est la racine du crate bibliothèque. Un même package Cargo peut '
+                'contenir AU PLUS un crate bibliothèque, mais PLUSIEURS crates binaires : chaque fichier placé '
+                'dans src/bin/ devient un crate binaire supplémentaire, indépendant, pouvant réutiliser le crate bibliothèque.',
+            'Il ne faut pas confondre trois notions proches : le PACKAGE (ce que décrit Cargo.toml, avec ses '
+                'métadonnées), le CRATE (une unité de compilation, l\'arbre de modules démarrant à une racine '
+                'main.rs/lib.rs), et le MODULE (mod, un outil d\'organisation et de contrôle de visibilité À '
+                'L\'INTÉRIEUR d\'un même crate). Cette distinction en trois niveaux est une source fréquente de confusion au début.',
+            'crates.io est le registre public central où les crates sont publiées et peuvent être ajoutées '
+                'comme dépendances par leur nom. Un nom de crate devient unique GLOBALEMENT dès sa première '
+                'publication, contrairement à un nom de module, qui n\'a besoin d\'être unique qu\'à l\'intérieur de son propre crate.',
+          ],
+          analogy:
+              'Un package Cargo est comme un immeuble ; les crates qu\'il contient (au plus une bibliothèque, '
+              'éventuellement plusieurs binaires) sont les appartements de cet immeuble ; les modules, à '
+              'l\'intérieur d\'un crate, sont les pièces de chaque appartement.',
+          codeExample: const CodeExample(
+            caption:
+                'Un package avec un crate bibliothèque et deux crates binaires',
+            code:
+                '// Cargo.toml\n'
+                '[package]\n'
+                'name = "boite_a_outils"\n'
+                'version = "0.1.0"\n'
+                'edition = "2021"\n'
+                '\n'
+                '// src/lib.rs (racine du crate bibliotheque "boite_a_outils")\n'
+                'pub fn saluer(nom: &str) -> String {\n'
+                '    format!("Bonjour, {} !", nom)\n'
+                '}\n'
+                '\n'
+                '// src/main.rs (racine du crate binaire principal)\n'
+                'fn main() {\n'
+                '    println!("{}", boite_a_outils::saluer("RustForge"));\n'
+                '}\n'
+                '\n'
+                '// src/bin/second_outil.rs (un DEUXIEME crate binaire, independant)\n'
+                'fn main() {\n'
+                '    println!("{}", boite_a_outils::saluer("Deuxieme outil"));\n'
+                '}',
+            lineNotes: [
+              LineNote(
+                line: 7,
+                explanation: 'src/lib.rs est la racine du crate bibliothèque : ses éléments pub forment l\'API du crate.',
+              ),
+              LineNote(
+                line: 12,
+                explanation: 'src/main.rs est la racine du crate binaire principal, il peut utiliser le crate bibliothèque par son nom de package.',
+              ),
+              LineNote(
+                line: 17,
+                explanation: 'Chaque fichier de src/bin/ est un crate binaire supplémentaire, compilé en un exécutable séparé.',
+              ),
+            ],
+          ),
+          keyPoints: const [
+            'Un crate est l\'unité de compilation la plus élémentaire pour rustc : binaire (avec fn main) ou bibliothèque (src/lib.rs).',
+            'src/main.rs et src/lib.rs sont les racines de crate ; src/bin/*.rs ajoute des crates binaires supplémentaires.',
+            'Un package (décrit par Cargo.toml) peut contenir au plus UN crate bibliothèque, mais PLUSIEURS crates binaires.',
+          ],
+          warnings: const [
+            'Ne confondez pas package, crate et module : un package est décrit par Cargo.toml, un crate est '
+                'une racine de compilation (main.rs/lib.rs), un module (mod) organise le code À L\'INTÉRIEUR d\'un même crate.',
+          ],
+          commonMistakes: const [
+            'Croire qu\'un projet Cargo est obligatoirement un seul crate : un même package peut contenir un crate bibliothèque ET plusieurs crates binaires dans src/bin/.',
+            'Vouloir publier un crate sous un nom déjà pris sur crates.io : les noms de crates sont uniques globalement dès la première publication, contrairement aux noms de modules.',
+          ],
+          devTip:
+              'Utilisez src/bin/ pour ajouter de petits utilitaires ou exemples exécutables qui partagent la '
+              'logique de votre bibliothèque principale, sans avoir à créer un workspace complet.',
+          exerciseId: 'ex-l-17-3-1',
+          correction:
+              'Un package Cargo peut contenir au plus un crate bibliothèque (src/lib.rs) et plusieurs crates '
+              'binaires (src/main.rs plus tout fichier de src/bin/), tous pouvant réutiliser les fonctions publiques de la bibliothèque.',
+          summary: 'Un crate est l\'unité de compilation de rustc (binaire ou bibliothèque) ; un package peut regrouper une bibliothèque et plusieurs binaires.',
+        ),
+        Lesson(
+          id: 'l-17-3-2',
+          chapterId: 'n17-c3',
+          title: 'Publier une crate sur crates.io, étape par étape',
+          objective: 'Dérouler l\'intégralité du processus de publication d\'une crate : préparation des métadonnées, jeton API, cargo publish, et gestion des versions publiées avec cargo yank.',
+          estimatedMinutes: 8,
+          introduction:
+              'Publier une crate rend son code disponible au monde entier en une seule commande — ce qui '
+              'impose de préparer soigneusement son Cargo.toml avant d\'appuyer sur Entrée.',
+          explanation: const [
+            'La publication nécessite un compte crates.io (connecté via GitHub), un jeton d\'API généré dans '
+                'les paramètres du compte, puis cargo login <jeton> qui l\'enregistre localement. Ce jeton ne '
+                'doit jamais être committé dans un dépôt Git : il faut le régénérer immédiatement s\'il fuite.',
+            'crates.io exige au minimum les champs license (ou license-file) et description dans Cargo.toml '
+                'avant d\'accepter une publication ; repository, keywords et categories sont fortement '
+                'recommandés (mais non bloquants) pour la découvrabilité de la crate.',
+            'cargo publish --dry-run simule la publication sans rien envoyer, ce qui permet de vérifier le '
+                'contenu exact du paquet avant de s\'engager. cargo package --list affiche précisément la liste '
+                'des fichiers qui seraient inclus, en tenant compte des règles d\'exclusion éventuelles.',
+            'Une fois cargo publish exécuté avec succès, cette version précise devient permanente et '
+                'immuable : impossible de la supprimer ou de l\'écraser. Si un bug sérieux est découvert, cargo '
+                'yank --vers X.Y.Z empêche tout NOUVEAU projet de résoudre cette version, sans casser les '
+                'projets qui la référencent déjà dans leur Cargo.lock ; cargo yank --undo annule cette opération.',
+          ],
+          analogy:
+              'cargo publish, c\'est comme envoyer une lettre recommandée : une fois postée, impossible de la '
+              'rappeler du système postal. cargo yank, c\'est prévenir la poste de ne plus jamais redistribuer '
+              'CE pli précis à de nouveaux destinataires, sans toucher aux exemplaires déjà livrés.',
+          codeExample: const CodeExample(
+            caption: 'Métadonnées minimales et séquence de publication',
+            code:
+                '# Cargo.toml (metadonnees minimales requises)\n'
+                '[package]\n'
+                'name = "boite_a_outils_rustforge"\n'
+                'version = "0.1.0"\n'
+                'edition = "2021"\n'
+                'license = "MIT"\n'
+                'description = "Petits utilitaires pedagogiques pour RustForge Academy"\n'
+                '\n'
+                '# Terminal : sequence de publication\n'
+                'cargo login VOTRE_JETON_API\n'
+                'cargo publish --dry-run\n'
+                'cargo publish\n'
+                'cargo yank --vers 0.1.0',
+            lineNotes: [
+              LineNote(
+                line: 6,
+                explanation: 'license est un champ obligatoire : cargo publish refuse la publication sans lui.',
+              ),
+              LineNote(
+                line: 7,
+                explanation: 'description est également obligatoire, elle apparaît sur la page crates.io de la crate.',
+              ),
+              LineNote(
+                line: 11,
+                explanation: '--dry-run simule la publication sans rien envoyer, à utiliser systématiquement en premier.',
+              ),
+              LineNote(
+                line: 13,
+                explanation: 'cargo yank retire une version défectueuse de la résolution pour les NOUVEAUX projets, sans la supprimer.',
+              ),
+            ],
+          ),
+          keyPoints: const [
+            'license et description sont des métadonnées obligatoires dans Cargo.toml pour que cargo publish accepte de publier.',
+            'cargo publish --dry-run simule la publication sans rien envoyer : à utiliser systématiquement avant la vraie commande.',
+            'Une version publiée est immuable ; cargo yank empêche son adoption par de nouveaux projets sans casser ceux qui l\'utilisent déjà.',
+          ],
+          warnings: const [
+            'Ne committez jamais votre jeton API crates.io dans Cargo.toml, un fichier de config ou '
+                'l\'historique Git : régénérez-le immédiatement sur crates.io s\'il a fuité.',
+          ],
+          commonMistakes: const [
+            'Publier directement sans --dry-run ni cargo package --list, et découvrir après coup que des fichiers inutiles ou sensibles ont été embarqués dans le paquet publié.',
+            'Croire que cargo yank supprime une version : elle reste installable par tout projet dont le Cargo.lock la référence déjà, seule la résolution de NOUVEAUX projets est bloquée.',
+          ],
+          devTip:
+              'Réservez un nom de crate qui vous tient à cœur tôt, même avec un contenu minimal en version '
+              '0.0.1, tant que le nom souhaité est encore disponible sur crates.io.',
+          exerciseId: 'ex-l-17-3-2',
+          correction:
+              'cargo yank --vers 0.1.0 empêche tout NOUVEAU projet de résoudre cette version précise, sans la '
+              'supprimer ni casser les projets qui la référencent déjà dans leur Cargo.lock.',
+          summary: 'Publier exige des métadonnées minimales (license, description), un jeton API, et --dry-run avant cargo publish ; cargo yank retire une version défectueuse sans jamais la supprimer.',
+        ),
+      ],
+    ),
   ],
 );

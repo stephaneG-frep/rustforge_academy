@@ -361,5 +361,106 @@ final level03 = LearningLevel(
         ),
       ],
     ),
+    Chapter(
+      id: 'n3-c3',
+      levelId: 'niveau-3',
+      title: 'Maîtriser break et continue',
+      description: 'Contrôler précisément l\'arrêt et la poursuite des boucles, y compris imbriquées, avec break, continue et les étiquettes.',
+      lessons: [
+        Lesson(
+          id: 'l-3-3-1',
+          chapterId: 'n3-c3',
+          title: 'break, continue et étiquettes de boucle',
+          objective: 'Utiliser break et continue pour contrôler précisément l\'exécution d\'une boucle, y compris dans des boucles imbriquées grâce aux étiquettes.',
+          estimatedMinutes: 7,
+          introduction:
+              'break et continue permettent d\'interrompre ou de sauter une itération, et les '
+              'étiquettes de boucle permettent de cibler précisément quelle boucle contrôler quand '
+              'plusieurs sont imbriquées.',
+          explanation: const [
+            'break interrompt immédiatement la boucle englobante la plus proche (loop, while ou '
+                'for) et passe à l\'instruction suivant la boucle. continue interrompt uniquement '
+                'l\'itération courante et fait directement repartir la boucle pour le tour suivant, '
+                'en revérifiant sa condition (pour while) ou en passant à l\'élément suivant (pour for).',
+            'Dans une boucle loop, break peut transporter une valeur (break valeur;), qui devient '
+                'la valeur de l\'expression loop tout entière. Ce n\'est possible qu\'avec loop, '
+                'pas avec while ni for, car ces deux dernières n\'ont pas vocation à produire une '
+                'valeur unique en sortie.',
+            'Quand des boucles sont imbriquées, break et continue ciblent par défaut la boucle la '
+                'plus proche (la plus interne). Pour cibler une boucle englobante, on lui donne une '
+                'étiquette avec \'nom: avant sa déclaration (\'exterieur: for ... { ... }), puis on '
+                'écrit break \'exterieur; ou continue \'exterieur; depuis la boucle interne.',
+            'Ces étiquettes évitent d\'introduire des variables booléennes artificielles (comme '
+                'trouve = true; puis un test après la boucle) juste pour simuler une sortie '
+                'anticipée d\'une boucle externe : le code reste direct et lisible, sans état '
+                'intermédiaire à gérer.',
+          ],
+          analogy:
+              'continue, c\'est sauter directement à la case suivante d\'un jeu de l\'oie sans '
+              'jouer le tour en cours. break, c\'est quitter la partie. Une étiquette de boucle, '
+              'c\'est écrire le nom de la table de jeu sur laquelle on veut agir quand plusieurs '
+              'parties se déroulent en même temps dans la même salle.',
+          codeExample: const CodeExample(
+            caption: 'break avec valeur et étiquettes de boucles imbriquées',
+            code: '''fn main() {
+    let mut n = 0;
+    let premier_multiple_de_7 = loop {
+        n += 1;
+        if n % 7 == 0 {
+            break n;
+        }
+    };
+    println!("premier multiple de 7 : {}", premier_multiple_de_7);
+
+    'lignes: for i in 0..5 {
+        for j in 0..5 {
+            if i == j {
+                continue 'lignes;
+            }
+            if i + j == 4 {
+                break 'lignes;
+            }
+            println!("i={}, j={}", i, j);
+        }
+    }
+}''',
+            lineNotes: [
+              LineNote(line: 6, explanation: 'break n; arrête la boucle loop et lui fait renvoyer n comme valeur.'),
+              LineNote(line: 11, explanation: '\'lignes: étiquette la boucle for externe.'),
+              LineNote(line: 14, explanation: 'continue \'lignes; passe directement au tour suivant de la boucle externe, en ignorant le reste de la boucle interne.'),
+              LineNote(line: 17, explanation: 'break \'lignes; arrête directement la boucle externe, pas seulement la boucle interne.'),
+            ],
+          ),
+          keyPoints: const [
+            'break arrête complètement la boucle la plus proche ; continue passe seulement à l\'itération suivante.',
+            'break valeur; n\'est possible qu\'avec loop, et devient la valeur de l\'expression loop.',
+            'Une étiquette (\'nom: avant une boucle) permet à break \'nom; ou continue \'nom; de cibler une boucle englobante précise.',
+          ],
+          warnings: const [
+            'Sans étiquette, break et continue ciblent toujours la boucle la plus interne : '
+                'oublier ce détail dans des boucles imbriquées est une source fréquente de bugs '
+                'logiques silencieux (le programme continue de boucler alors qu\'on voulait tout arrêter).',
+          ],
+          commonMistakes: const [
+            'Utiliser une variable booléenne artificielle pour simuler la sortie d\'une boucle '
+                'externe, alors qu\'une étiquette rend le code plus direct et moins sujet à erreur.',
+            'Oublier l\'apostrophe devant le nom de l\'étiquette (\'lignes et non lignes), qui est '
+                'obligatoire en Rust pour la distinguer d\'un identifiant normal.',
+          ],
+          devTip:
+              'N\'utilisez des étiquettes de boucle que lorsque c\'est vraiment nécessaire (boucles '
+              'imbriquées avec sortie croisée) : pour une boucle simple, break et continue sans '
+              'étiquette restent les plus lisibles.',
+          exerciseId: 'ex-l-3-3-1',
+          correction:
+              'continue \'lignes; saute directement au i suivant dès que i == j (aux tours i=0, '
+              'i=1 et i=2) ; dès que i=3 et j=1, la condition i + j == 4 déclenche break \'lignes;, '
+              'qui arrête immédiatement les deux boucles avant même d\'atteindre i=4.',
+          summary:
+              'break interrompt une boucle, continue saute à l\'itération suivante, et une '
+              'étiquette (\'nom:) permet de cibler précisément une boucle englobante en cas d\'imbrication.',
+        ),
+      ],
+    ),
   ],
 );

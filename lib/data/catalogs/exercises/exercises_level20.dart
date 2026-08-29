@@ -112,4 +112,63 @@ final exercisesLevel20 = <Exercise>[
     explanation: 'Les trois sont de vrais axes d\'amélioration, mais avec une gravité différente : l\'unsafe non documenté est le plus critique car il touche potentiellement à la sécurité mémoire, suivi de l\'absence de clippy en CI, puis de l\'absence de doctest.',
     detailedCorrection: 'Un bloc unsafe sans commentaire SAFETY est un vrai problème bloquant en production : ici, std::hint::assert_unchecked(!valeurs.is_empty()) affirme au compilateur, sans le vérifier, que valeurs n\'est jamais vide ; si c\'est faux, le comportement est indéfini, pas seulement un panic. Sans commentaire expliquant pourquoi cet invariant est garanti, un relecteur ne peut pas vérifier que le code est réellement sûr, et pire, ici rien dans la fonction ne garantit que valeurs n\'est pas vide : ce unsafe cache un vrai bug, un comportement indéfini potentiel en plus d\'une division par zéro silencieuse. L\'absence de clippy en CI est un vrai problème structurel : ce n\'est pas cette PR spécifique qui est en cause, mais son absence permet à ce genre de unsafe hasardeux de passer inaperçu, car clippy possède justement un lint qui aurait signalé le point précédent. L\'absence de doctest sur une fonction publique est une recommandation de qualité, pas un problème de sécurité : elle mérite d\'être demandée en revue, mais ne justifie pas à elle seule de bloquer une fusion si le reste est correct, contrairement au unsafe non justifié qui, lui, doit être corrigé avant de fusionner.',
   ),
+  Exercise(
+    id: 'ex-l-20-4-1',
+    type: ExerciseType.predireSortie,
+    levelId: 'niveau-20',
+    title: 'Un dépassement d\'entier volontaire',
+    prompt: 'Ce code est compilé en mode release (profil par défaut, sans overflow-checks activé explicitement). Que va afficher le programme ?',
+    codeSnippet: 'fn main() {\n'
+        '    let a: u8 = 250;\n'
+        '    let b: u8 = 10;\n'
+        '    let total = a.wrapping_add(b);\n'
+        '    println!("{total}");\n'
+        '}',
+    choices: const [],
+    orderedLines: const [],
+    correctAnswer: '4',
+    explanation: 'wrapping_add fait boucler intentionnellement la valeur au-delà de la borne maximale du type : 250 + 10 = 260, qui déborde de u8 (max 255) et revient à 4.',
+    detailedCorrection: 'u8 peut représenter des valeurs de 0 à 255. wrapping_add(b) calcule la somme modulo 256 : 250 + 10 = 260, et 260 mod 256 = 4. Ce comportement est explicite et voulu ici, contrairement à l\'opérateur + brut qui, en mode release par défaut, overflow-checks = false, aurait silencieusement le même résultat, 4, mais sans que ce soit visible dans le code comme un choix assumé ; en mode debug, a + b aurait paniqué avec « attempt to add with overflow ». C\'est justement pour cette différence de comportement entre debug et release que checked_add ou wrapping_add sont préférables dès qu\'un dépassement est possible : le résultat est le même quel que soit le mode de compilation, et le code documente explicitement l\'intention.',
+  ),
+  Exercise(
+    id: 'ex-l-20-4-2',
+    type: ExerciseType.comprendreErreur,
+    levelId: 'niveau-20',
+    title: 'Comprendre un avertissement de dépréciation',
+    prompt: 'Ce code compile mais produit un avertissement. Quel est cet avertissement, et pourquoi apparaît-il ?',
+    codeSnippet: '// creer_rapport est annotée #[deprecated(since = "2.1.0", note = "utilisez Rapport::generer à la place")]\n'
+        'fn main() {\n'
+        '    let rapport = creer_rapport("Bilan", "Résultats du trimestre");\n'
+        '    println!("{}", rapport.titre);\n'
+        '}',
+    choices: const [],
+    orderedLines: const [],
+    correctAnswer: 'warning: use of deprecated function `creer_rapport`: utilisez Rapport::generer à la place',
+    explanation: 'L\'attribut #[deprecated(note = "...")] posé sur creer_rapport déclenche un avertissement à chaque site d\'appel, reprenant le message indiqué dans note.',
+    detailedCorrection: 'Le compilateur ne bloque pas la compilation pour un élément #[deprecated] : le code continue de fonctionner à l\'identique, mais rustc émet un warning à chaque appel, ici use of deprecated function `creer_rapport`, suivi du message défini dans l\'attribut, note = "utilisez Rapport::generer à la place". C\'est précisément l\'objectif de la dépréciation : donner de la visibilité à la migration nécessaire sans casser immédiatement le code existant. Si le crate est compilé avec #![deny(deprecated)] ou que la CI traite les warnings comme des erreurs, -D warnings, cet avertissement deviendrait bloquant : c\'est une façon pour une équipe de forcer la migration avant une date donnée, plutôt que de laisser l\'avertissement s\'accumuler indéfiniment.',
+  ),
+  Exercise(
+    id: 'ex-l-20-4-3',
+    type: ExerciseType.completerCode,
+    levelId: 'niveau-20',
+    title: 'Détecter des doublons en O(n) avec un HashSet',
+    prompt: 'Complétez cette fonction pour qu\'elle détecte les doublons dans une liste de mots en temps O(n) au lieu de O(n²), en utilisant un HashSet.',
+    codeSnippet: 'use std::collections::HashSet;\n'
+        '\n'
+        'fn contient_doublon(mots: &[&str]) -> bool {\n'
+        '    let mut vus: HashSet<&str> = HashSet::new();\n'
+        '    for &mot in mots {\n'
+        '        if ___________ {\n'
+        '            return true;\n'
+        '        }\n'
+        '        vus.insert(mot);\n'
+        '    }\n'
+        '    false\n'
+        '}',
+    choices: const [],
+    orderedLines: const [],
+    correctAnswer: '!vus.insert(mot)',
+    explanation: 'HashSet::insert renvoie false si la valeur était déjà présente : !vus.insert(mot) détecte donc un doublon en une seule opération O(1) en moyenne, sans recherche séparée.',
+    detailedCorrection: 'insert(mot) ajoute mot au HashSet et renvoie true s\'il a été effectivement ajouté, il n\'y était pas, ou false s\'il était déjà présent. Écrire if !vus.insert(mot) combine donc en une seule opération la vérification de présence et l\'ajout, ce qui est à la fois plus concis et plus efficace qu\'un vus.contains(mot) suivi d\'un vus.insert(mot) séparé, deux recherches au lieu d\'une. L\'alternative naïve, comparer mot à tous les mots déjà vus stockés dans un Vec avec .contains(), fonctionnerait aussi mais retomberait sur une complexité O(n²) globale, exactement le problème que HashSet permet d\'éviter.',
+  ),
 ];
