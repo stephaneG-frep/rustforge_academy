@@ -18,6 +18,7 @@
 - Stockage : `hive` (non maintenu) remplacé par `hive_ce`, au format de données compatible.
 - Android : signature de release via `android/key.properties` (voir README) ; à défaut, avertissement et signature debug.
 - Suppression de la dépendance inutilisée `flutter_animate` et de code mort.
+- Montée de version : `flutter_riverpod` 2.6 → 3.5 et `go_router` 17 → 18 (aucun changement de code nécessaire).
 
 ## 1.0.0 — Version initiale
 
