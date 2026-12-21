@@ -108,8 +108,8 @@ void main() {
       }
     });
 
-    test('niveaux 1 à 10 : au moins 3 exercices par leçon, de formats tous différents', () {
-      for (final level in repository.levels.take(10)) {
+    test('niveaux 1 à 15 : au moins 3 exercices par leçon, de formats tous différents', () {
+      for (final level in repository.levels.take(15)) {
         for (final lesson in level.allLessons) {
           final exercises = repository.exercisesForLesson(lesson);
           expect(exercises.length, greaterThanOrEqualTo(3), reason: lesson.id);
