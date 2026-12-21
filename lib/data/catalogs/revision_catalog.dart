@@ -1,9 +1,15 @@
 import '../../domain/models/revision_card.dart';
+import 'revision/revision_extra.dart';
 
 /// Fiches de révision rapide, consultables en 30 secondes.
+///
+/// Les identifiants sont stockés dans la progression (favoris, historique) :
+/// ne jamais les renommer.
 final revisionCatalog = <RevisionCard>[
+  ...revisionExtra,
   RevisionCard(
     id: 'rev-ownership',
+    level: 5,
     title: 'Ownership en 30 secondes',
     category: 'Ownership',
     summary: 'Chaque valeur a un seul propriétaire. Quand il sort du scope, la valeur est libérée automatiquement.',
@@ -17,6 +23,7 @@ final revisionCatalog = <RevisionCard>[
   ),
   RevisionCard(
     id: 'rev-borrowing',
+    level: 5,
     title: 'Borrowing en 30 secondes',
     category: 'Ownership',
     summary: 'Une référence (&) permet d\'utiliser une valeur sans en prendre la propriété.',
@@ -30,6 +37,7 @@ final revisionCatalog = <RevisionCard>[
   ),
   RevisionCard(
     id: 'rev-lifetimes',
+    level: 10,
     title: 'Lifetimes en 30 secondes',
     category: 'Ownership',
     summary: 'Un lifetime décrit combien de temps une référence reste valide, vérifié à la compilation sans coût à l\'exécution.',
@@ -43,6 +51,7 @@ final revisionCatalog = <RevisionCard>[
   ),
   RevisionCard(
     id: 'rev-result',
+    level: 8,
     title: 'Result<T, E> en 30 secondes',
     category: 'Erreurs',
     summary: 'Result<T, E> représente soit un succès (Ok(T)), soit une erreur (Err(E)) — la gestion d\'erreur explicite de Rust.',
@@ -56,6 +65,7 @@ final revisionCatalog = <RevisionCard>[
   ),
   RevisionCard(
     id: 'rev-option',
+    level: 8,
     title: 'Option<T> en 30 secondes',
     category: 'Erreurs',
     summary: 'Option<T> représente soit une valeur (Some(T)), soit son absence (None) — pas de null en Rust.',
@@ -69,6 +79,7 @@ final revisionCatalog = <RevisionCard>[
   ),
   RevisionCard(
     id: 'rev-match',
+    level: 3,
     title: 'match en 30 secondes',
     category: 'Contrôle',
     summary: 'match compare une valeur à une série de motifs et exécute le premier bloc correspondant — exhaustif par construction.',
@@ -82,6 +93,7 @@ final revisionCatalog = <RevisionCard>[
   ),
   RevisionCard(
     id: 'rev-traits',
+    level: 9,
     title: 'Traits en 30 secondes',
     category: 'Génériques',
     summary: 'Un trait définit un comportement partagé (des méthodes) que plusieurs types peuvent implémenter.',
@@ -95,6 +107,7 @@ final revisionCatalog = <RevisionCard>[
   ),
   RevisionCard(
     id: 'rev-generics',
+    level: 9,
     title: 'Génériques en 30 secondes',
     category: 'Génériques',
     summary: 'Un type ou une fonction générique fonctionne pour plusieurs types concrets, définis avec des paramètres comme <T>.',
@@ -108,6 +121,7 @@ final revisionCatalog = <RevisionCard>[
   ),
   RevisionCard(
     id: 'rev-vec',
+    level: 7,
     title: 'Vec<T> en 30 secondes',
     category: 'Collections',
     summary: 'Vec<T> est un tableau dynamique redimensionnable, stocké sur le heap.',
@@ -121,6 +135,7 @@ final revisionCatalog = <RevisionCard>[
   ),
   RevisionCard(
     id: 'rev-hashmap',
+    level: 7,
     title: 'HashMap en 30 secondes',
     category: 'Collections',
     summary: 'HashMap<K, V> associe des clés à des valeurs, avec un accès en temps quasi constant.',
@@ -134,6 +149,7 @@ final revisionCatalog = <RevisionCard>[
   ),
   RevisionCard(
     id: 'rev-closures',
+    level: 11,
     title: 'Closures en 30 secondes',
     category: 'Fonctionnel',
     summary: 'Une closure est une fonction anonyme qui peut capturer des variables de son environnement.',
@@ -147,6 +163,7 @@ final revisionCatalog = <RevisionCard>[
   ),
   RevisionCard(
     id: 'rev-iterators',
+    level: 11,
     title: 'Iterators en 30 secondes',
     category: 'Fonctionnel',
     summary: 'Les itérateurs permettent de transformer des collections de façon déclarative et paresseuse (lazy).',
@@ -160,6 +177,7 @@ final revisionCatalog = <RevisionCard>[
   ),
   RevisionCard(
     id: 'rev-threads',
+    level: 13,
     title: 'Threads en 30 secondes',
     category: 'Concurrence',
     summary: 'thread::spawn lance une exécution parallèle ; Rust garantit à la compilation l\'absence de data race.',
@@ -173,6 +191,7 @@ final revisionCatalog = <RevisionCard>[
   ),
   RevisionCard(
     id: 'rev-async',
+    level: 14,
     title: 'Async en 30 secondes',
     category: 'Concurrence',
     summary: 'async/await permet d\'écrire du code non bloquant qui s\'exécute sur un exécuteur (comme Tokio).',
@@ -186,6 +205,7 @@ final revisionCatalog = <RevisionCard>[
   ),
   RevisionCard(
     id: 'rev-cargo',
+    level: 17,
     title: 'Cargo en 30 secondes',
     category: 'Outils',
     summary: 'Cargo gère les dépendances, la compilation, les tests et la publication d\'un projet Rust.',

@@ -147,8 +147,33 @@ void main() {
       expect(repository.errorCategories.first, 'Ownership et emprunts');
     });
 
-    test('contient au moins 15 fiches de révision', () {
-      expect(repository.revisionCards.length, greaterThanOrEqualTo(15));
+    test('les fiches de révision couvrent chaque niveau au moins deux fois', () {
+      final cards = repository.revisionCards;
+      expect(cards.length, greaterThanOrEqualTo(40));
+      final ids = cards.map((c) => c.id).toList();
+      expect(ids.toSet().length, ids.length, reason: 'identifiants en double');
+      expect(cards.map((c) => c.title).toSet().length, cards.length, reason: 'titres en double');
+      // Ces identifiants sont stockés dans la progression : ils doivent rester.
+      expect(ids, containsAll(['rev-ownership', 'rev-borrowing', 'rev-lifetimes', 'rev-result', 'rev-option',
+          'rev-match', 'rev-traits', 'rev-generics', 'rev-vec', 'rev-hashmap', 'rev-closures',
+          'rev-iterators', 'rev-threads', 'rev-async', 'rev-cargo']));
+      for (var level = 1; level <= 20; level++) {
+        expect(repository.revisionCardsForLevel(level).length, greaterThanOrEqualTo(2), reason: 'niveau $level');
+      }
+      for (final card in cards) {
+        expect(card.level, inInclusiveRange(1, 20), reason: card.id);
+        expect(card.summary, isNotEmpty, reason: card.id);
+        expect(card.keyPoints.length, greaterThanOrEqualTo(3), reason: card.id);
+      }
+      final levels = cards.map((c) => c.level).toList();
+      expect(levels, orderedEquals([...levels]..sort()), reason: 'fiches triées par niveau');
+    });
+
+    test('searchRevisionCards cherche dans le titre, le résumé et les points clés', () {
+      expect(repository.searchRevisionCards('serde').map((c) => c.id), contains('rev-serde'));
+      expect(repository.searchRevisionCards('RefCell').map((c) => c.id), contains('rev-refcell'));
+      expect(repository.searchRevisionCards(''), hasLength(repository.revisionCards.length));
+      expect(repository.searchRevisionCards('zzz-introuvable'), isEmpty);
     });
 
     test('contient les 20 mini-projets, numérotés 1 à 20 dans l\'ordre', () {

@@ -41,13 +41,83 @@ class _RevisionScreenState extends ConsumerState<RevisionScreen> with SingleTick
   }
 }
 
-class _AllCards extends ConsumerWidget {
+class _AllCards extends ConsumerStatefulWidget {
   const _AllCards();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_AllCards> createState() => _AllCardsState();
+}
+
+class _AllCardsState extends ConsumerState<_AllCards> {
+  final _searchController = TextEditingController();
+  int? _level;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final content = ref.watch(contentRepositoryProvider);
-    return _CardList(cards: content.revisionCards);
+    final levels = {for (final card in content.revisionCards) card.level}.toList()..sort();
+
+    var cards = content.searchRevisionCards(_searchController.text);
+    if (_level != null) {
+      cards = cards.where((c) => c.level == _level).toList();
+    }
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          child: TextField(
+            controller: _searchController,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              hintText: 'Rechercher (ex. lifetime, Vec, tests...)',
+              prefixIcon: const Icon(Icons.search_rounded),
+              filled: true,
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+            ),
+          ),
+        ),
+        SizedBox(
+          height: 42,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            children: [
+              ChoiceChip(
+                label: const Text('Tous'),
+                selected: _level == null,
+                onSelected: (_) => setState(() => _level = null),
+              ),
+              for (final level in levels)
+                Padding(
+                  padding: const EdgeInsets.only(left: 8),
+                  child: ChoiceChip(
+                    label: Text('Niv. $level'),
+                    selected: _level == level,
+                    onSelected: (_) => setState(() => _level = level),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 4),
+        Expanded(
+          child: cards.isEmpty
+              ? const EmptyState(
+                  icon: Icons.search_off_rounded,
+                  title: 'Aucune fiche trouvée',
+                  message: 'Essayez un autre mot-clé ou un autre niveau.',
+                )
+              : _CardList(cards: cards),
+        ),
+      ],
+    );
   }
 }
 
@@ -102,13 +172,13 @@ class _CardList extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       itemCount: cards.length,
       separatorBuilder: (_, _) => const SizedBox(height: 10),
-      itemBuilder: (context, index) => _RevisionCardTile(card: cards[index]),
+      itemBuilder: (context, index) => _RevisionCardTile(key: ValueKey(cards[index].id), card: cards[index]),
     );
   }
 }
 
 class _RevisionCardTile extends ConsumerStatefulWidget {
-  const _RevisionCardTile({required this.card});
+  const _RevisionCardTile({super.key, required this.card});
   final RevisionCard card;
 
   @override
@@ -139,7 +209,14 @@ class _RevisionCardTileState extends ConsumerState<_RevisionCardTile> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    BadgeChip(label: widget.card.category),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        BadgeChip(label: 'Niveau ${widget.card.level}', color: AppColors.info, icon: Icons.school_rounded),
+                        BadgeChip(label: widget.card.category),
+                      ],
+                    ),
                     const SizedBox(height: 6),
                     Text(widget.card.title, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                   ],

@@ -93,7 +93,31 @@ class ContentRepository {
         .toList();
   }
 
-  List<RevisionCard> get revisionCards => revisionCatalog;
+  /// Fiches de révision triées par niveau (ordre du catalogue conservé
+  /// à niveau égal).
+  List<RevisionCard> get revisionCards => _revisionCardsByLevel;
+
+  static final List<RevisionCard> _revisionCardsByLevel = () {
+    final indexed = revisionCatalog.indexed.toList()
+      ..sort((a, b) {
+        final byLevel = a.$2.level.compareTo(b.$2.level);
+        return byLevel != 0 ? byLevel : a.$1.compareTo(b.$1);
+      });
+    return List<RevisionCard>.unmodifiable(indexed.map((e) => e.$2));
+  }();
+
+  List<RevisionCard> revisionCardsForLevel(int level) =>
+      revisionCards.where((c) => c.level == level).toList();
+
+  /// Recherche dans le titre, la catégorie, le résumé et les points clés.
+  List<RevisionCard> searchRevisionCards(String query) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return revisionCards;
+    return revisionCards
+        .where((c) => [c.title, c.category, c.summary, ...c.keyPoints]
+            .any((champ) => champ.toLowerCase().contains(q)))
+        .toList();
+  }
 
   List<ReferenceEntry> get referenceEntries => referenceCatalog;
 
