@@ -1,4 +1,5 @@
 import '../../../domain/models/lesson.dart';
+import 'extra/level05_extra.dart';
 
 /// Niveau 5 — Ownership.
 ///
@@ -515,5 +516,6 @@ final level05 = LearningLevel(
         ),
       ],
     ),
+    chapterN5C4,
   ],
 );

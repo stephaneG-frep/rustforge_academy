@@ -6,6 +6,7 @@
 - 262 exercices d'entraînement pour les 20 niveaux : chaque leçon propose désormais 3 exercices, de formats tous différents, listés dans l'écran de la leçon.
 - 5 nouveaux mini-projets pour les notions avancées (itérateurs, Rc/Weak, threads, bibliothèque testée, optimisation mesurée avec criterion) : 20 projets au total, classés selon le niveau à partir duquel ils sont faisables.
 - Chaque projet indique son niveau conseillé et propose 3 défis « Pour aller plus loin ».
+- 10 nouvelles leçons pour les niveaux 1 à 5, chacune avec ses 3 exercices : formatage avec `println!`, lire un message d'erreur du compilateur, saisie au clavier avec `parse`, commentaires et conventions de nommage, `while let`, algorithmes de base avec des boucles, récursivité, premiers tests avec `#[test]`, ownership et fonctions, choisir entre `&str`, `&mut String` et `String`.
 
 ### Corrigé
 - 36 exercices à choix (QCM, vrai/faux, choisir le type) étaient impossibles à réussir : la bonne réponse était stockée sous forme d'index au lieu du texte du choix.

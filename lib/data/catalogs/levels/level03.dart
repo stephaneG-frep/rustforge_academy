@@ -1,4 +1,5 @@
 import '../../../domain/models/lesson.dart';
+import 'extra/level03_extra.dart';
 
 final level03 = LearningLevel(
   id: 'niveau-3',
@@ -462,5 +463,6 @@ final level03 = LearningLevel(
         ),
       ],
     ),
+    chapterN3C4,
   ],
 );
