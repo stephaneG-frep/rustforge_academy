@@ -9,6 +9,7 @@ import 'package:rustforge_academy/data/repositories/content_repository.dart';
 import 'package:rustforge_academy/data/repositories/progress_repository.dart';
 import 'package:rustforge_academy/domain/models/exercise.dart';
 import 'package:rustforge_academy/domain/models/user_progress.dart';
+import 'package:rustforge_academy/features/courses/presentation/lesson_screen.dart';
 import 'package:rustforge_academy/features/exercises/presentation/exercise_screen.dart';
 import 'package:rustforge_academy/features/progress/presentation/progress_controller.dart';
 
@@ -43,6 +44,21 @@ void main() {
     await tester.pumpAndSettle();
     return container;
   }
+
+  testWidgets('une leçon liste tous ses exercices, principal en premier', (tester) async {
+    final lesson = content.levels.first.allLessons.first;
+    final exercises = content.exercisesForLesson(lesson);
+    expect(exercises.length, greaterThanOrEqualTo(3));
+    tester.view.physicalSize = const Size(1080, 12000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(child: MaterialApp(home: LessonScreen(lessonId: lesson.id))));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Exercices (${exercises.length})'), findsOneWidget);
+    final positions = [for (final e in exercises) tester.getTopLeft(find.text(e.title)).dy];
+    expect(positions, orderedEquals([...positions]..sort()));
+  });
 
   testWidgets('choisir la bonne réponse d\'un QCM est validé comme réussi', (tester) async {
     final exercise = content.exerciseById('ex-l-2-1-1')!;

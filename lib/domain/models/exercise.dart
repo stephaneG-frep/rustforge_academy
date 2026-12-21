@@ -34,6 +34,7 @@ class Exercise {
     this.codeSnippet,
     this.choices = const [],
     this.orderedLines = const [],
+    this.lessonId,
   });
 
   final String id;
@@ -41,6 +42,10 @@ class Exercise {
 
   /// Identifiant du niveau auquel se rattache l'exercice.
   final String levelId;
+
+  /// Leçon d'un exercice d'entraînement supplémentaire. `null` pour
+  /// l'exercice principal d'une leçon, déjà désigné par [Lesson.exerciseId].
+  final String? lessonId;
 
   final String title;
 

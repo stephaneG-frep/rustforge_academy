@@ -93,6 +93,33 @@ void main() {
       }
     });
 
+    test('chaque exercice d\'entraînement est rattaché à une leçon existante du même niveau', () {
+      for (final exercise in repository.exercises.where((e) => e.lessonId != null)) {
+        final lesson = repository.lessonById(exercise.lessonId!);
+        expect(lesson, isNotNull, reason: '${exercise.id} : leçon ${exercise.lessonId} inconnue');
+        expect(repository.levelOfLesson(lesson!.id)?.id, exercise.levelId, reason: exercise.id);
+      }
+    });
+
+    test('aucun exercice n\'est orphelin (ni principal d\'une leçon, ni rattaché à une leçon)', () {
+      final principaux = repository.levels.expand((l) => l.allLessons).map((l) => l.exerciseId).toSet();
+      for (final exercise in repository.exercises) {
+        expect(principaux.contains(exercise.id) || exercise.lessonId != null, isTrue, reason: exercise.id);
+      }
+    });
+
+    test('niveaux 1 à 5 : au moins 3 exercices par leçon, de formats tous différents', () {
+      for (final level in repository.levels.take(5)) {
+        for (final lesson in level.allLessons) {
+          final exercises = repository.exercisesForLesson(lesson);
+          expect(exercises.length, greaterThanOrEqualTo(3), reason: lesson.id);
+          expect(exercises.first.id, lesson.exerciseId, reason: '${lesson.id} : l\'exercice principal vient en premier');
+          final types = exercises.map((e) => e.type).toList();
+          expect(types.toSet().length, types.length, reason: '${lesson.id} : formats en double $types');
+        }
+      }
+    });
+
     test('contient les 8 entrées de la bibliothèque d\'erreurs attendues', () {
       expect(repository.errors.length, greaterThanOrEqualTo(8));
     });

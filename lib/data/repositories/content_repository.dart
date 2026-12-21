@@ -63,6 +63,13 @@ class ContentRepository {
 
   int get totalExerciseCount => exercises.length;
 
+  /// Tous les exercices d'une leçon : l'exercice principal
+  /// ([Lesson.exerciseId]) puis les exercices d'entraînement supplémentaires.
+  List<Exercise> exercisesForLesson(Lesson lesson) => [
+        ?exerciseById(lesson.exerciseId),
+        ...exercises.where((e) => e.lessonId == lesson.id && e.id != lesson.exerciseId),
+      ];
+
   List<RustErrorEntry> get errors => errorsCatalog;
 
   RustErrorEntry? errorById(String id) =>

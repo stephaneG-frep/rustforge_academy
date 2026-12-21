@@ -2,6 +2,9 @@
 
 ## Non publié
 
+### Ajouté
+- 62 exercices d'entraînement pour les niveaux 1 à 5 : chaque leçon propose désormais 3 exercices, de formats tous différents, listés dans l'écran de la leçon.
+
 ### Corrigé
 - 36 exercices à choix (QCM, vrai/faux, choisir le type) étaient impossibles à réussir : la bonne réponse était stockée sous forme d'index au lieu du texte du choix.
 - « Remettre en ordre » plantait sur les exercices contenant deux lignes identiques (ex. deux `}`) ; le mélange initial ne peut plus tomber sur la solution.

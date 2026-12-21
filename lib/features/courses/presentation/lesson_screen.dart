@@ -31,6 +31,7 @@ class LessonScreen extends ConsumerWidget {
     }
 
     final level = content.levelOfLesson(lessonId);
+    final exercises = content.exercisesForLesson(lesson);
     final isCompleted = progress.completedLessonIds.contains(lessonId);
 
     return Scaffold(
@@ -146,23 +147,46 @@ class LessonScreen extends ConsumerWidget {
           CalloutBox(kind: CalloutKind.tip, title: 'Conseil de développeur', items: [lesson.devTip]),
 
           const SizedBox(height: 24),
-          _SectionTitle('Exercice'),
-          SectionCard(
-            onTap: () => context.push('/exercises/${lesson.exerciseId}'),
-            child: Row(
-              children: [
-                const Icon(Icons.fitness_center_rounded, color: AppColors.copper),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'Mettez cette leçon en pratique',
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                  ),
+          _SectionTitle(exercises.length > 1 ? 'Exercices (${exercises.length})' : 'Exercice'),
+          for (final exercise in exercises)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: SectionCard(
+                onTap: () => context.push('/exercises/${exercise.id}'),
+                child: Row(
+                  children: [
+                    Icon(
+                      progress.exerciseResults[exercise.id] == true
+                          ? Icons.check_circle_rounded
+                          : Icons.fitness_center_rounded,
+                      color: progress.exerciseResults[exercise.id] == true
+                          ? AppColors.success
+                          : AppColors.copper,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            exercise.title,
+                            style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            exercise.type.label,
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded),
+                  ],
                 ),
-                const Icon(Icons.chevron_right_rounded),
-              ],
+              ),
             ),
-          ),
 
           const SizedBox(height: 20),
           _SectionTitle('Mini résumé'),
