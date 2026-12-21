@@ -120,8 +120,31 @@ void main() {
       }
     });
 
-    test('contient les 8 entrées de la bibliothèque d\'erreurs attendues', () {
-      expect(repository.errors.length, greaterThanOrEqualTo(8));
+    test('la bibliothèque d\'erreurs couvre au moins 25 situations distinctes, chacune complète', () {
+      final errors = repository.errors;
+      expect(errors.length, greaterThanOrEqualTo(25));
+      expect(errors.map((e) => e.id).toSet().length, errors.length, reason: 'identifiants en double');
+      expect(errors.map((e) => e.originalMessage).toSet().length, errors.length, reason: 'messages en double');
+      expect(errors.map((e) => e.title).toSet().length, errors.length, reason: 'titres en double');
+      for (final e in errors) {
+        for (final champ in [e.code, e.title, e.category, e.originalMessage, e.pedagogicalTranslation, e.cause, e.wrongExample, e.fix, e.correctExample, e.visualExplanation]) {
+          expect(champ.trim(), isNotEmpty, reason: e.id);
+        }
+        expect(e.code, matches(RegExp(r'^(E\d{4}|lifetime|panic)$')), reason: e.id);
+      }
+      // Les fiches d'origine conservées gardent leur identifiant (adresse stable).
+      for (final id in ['err-borrow-of-moved-value', 'err-cannot-borrow-mutable', 'err-mismatched-types', 'err-lifetime-may-not-live-long-enough', 'err-cannot-move-out-of-borrowed-content']) {
+        expect(repository.errorById(id), isNotNull, reason: id);
+      }
+    });
+
+    test('searchErrors trouve une erreur par son code ou un mot de son message', () {
+      expect(repository.searchErrors('e0382').map((e) => e.code), everyElement('E0382'));
+      expect(repository.searchErrors('E0382'), isNotEmpty);
+      expect(repository.searchErrors('unwrap').map((e) => e.id), contains('panic-unwrap-none'));
+      expect(repository.searchErrors(''), hasLength(repository.errors.length));
+      expect(repository.searchErrors('zzz-introuvable'), isEmpty);
+      expect(repository.errorCategories.first, 'Ownership et emprunts');
     });
 
     test('contient au moins 15 fiches de révision', () {

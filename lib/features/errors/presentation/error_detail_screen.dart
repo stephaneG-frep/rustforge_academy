@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../../data/providers/repository_providers.dart';
 import '../../../shared/widgets/code_block.dart';
 import '../../../shared/widgets/kit.dart';
@@ -21,6 +22,17 @@ class ErrorDetailScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 8, 18, 32),
         children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              BadgeChip(label: error.code, color: AppColors.danger, icon: Icons.bug_report_rounded),
+              BadgeChip(label: error.category),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(error.title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 12),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(14),

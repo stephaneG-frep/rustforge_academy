@@ -79,6 +79,20 @@ class ContentRepository {
   RustErrorEntry? errorById(String id) =>
       errors.where((e) => e.id == id).cast<RustErrorEntry?>().firstOrNull;
 
+  /// Catégories d'erreurs, dans l'ordre du catalogue (celui du parcours).
+  List<String> get errorCategories => errors.map((e) => e.category).toSet().toList();
+
+  /// Erreurs dont le code, le titre, le message ou la traduction contiennent
+  /// [query] (insensible à la casse). Une requête vide renvoie tout.
+  List<RustErrorEntry> searchErrors(String query) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return errors;
+    return errors
+        .where((e) => [e.code, e.title, e.originalMessage, e.pedagogicalTranslation]
+            .any((champ) => champ.toLowerCase().contains(q)))
+        .toList();
+  }
+
   List<RevisionCard> get revisionCards => revisionCatalog;
 
   List<ReferenceEntry> get referenceEntries => referenceCatalog;
