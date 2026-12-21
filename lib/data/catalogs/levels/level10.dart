@@ -1,4 +1,5 @@
 import '../../../domain/models/lesson.dart';
+import 'extra/level10_extra.dart';
 
 /// Niveau 10 — Lifetimes.
 ///
@@ -369,5 +370,6 @@ final level10 = LearningLevel(
         ),
       ],
     ),
+    chapterN10C3,
   ],
 );

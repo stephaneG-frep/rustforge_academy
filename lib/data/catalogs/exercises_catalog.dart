@@ -44,6 +44,11 @@ import 'exercises/exercises_level02_ter.dart';
 import 'exercises/exercises_level03_ter.dart';
 import 'exercises/exercises_level04_ter.dart';
 import 'exercises/exercises_level05_ter.dart';
+import 'exercises/exercises_level06_ter.dart';
+import 'exercises/exercises_level07_ter.dart';
+import 'exercises/exercises_level08_ter.dart';
+import 'exercises/exercises_level09_ter.dart';
+import 'exercises/exercises_level10_ter.dart';
 
 /// Ensemble de tous les exercices de la formation, tous formats confondus :
 /// l'exercice principal de chaque leçon, puis les exercices d'entraînement
@@ -95,4 +100,9 @@ final exercisesCatalog = <Exercise>[
   ...exercisesLevel03Ter,
   ...exercisesLevel04Ter,
   ...exercisesLevel05Ter,
+  ...exercisesLevel06Ter,
+  ...exercisesLevel07Ter,
+  ...exercisesLevel08Ter,
+  ...exercisesLevel09Ter,
+  ...exercisesLevel10Ter,
 ];
