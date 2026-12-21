@@ -3,7 +3,7 @@
 ## Non publié
 
 ### Ajouté
-- 62 exercices d'entraînement pour les niveaux 1 à 5 : chaque leçon propose désormais 3 exercices, de formats tous différents, listés dans l'écran de la leçon.
+- 132 exercices d'entraînement pour les niveaux 1 à 10 : chaque leçon de ces niveaux propose désormais 3 exercices, de formats tous différents, listés dans l'écran de la leçon.
 
 ### Corrigé
 - 36 exercices à choix (QCM, vrai/faux, choisir le type) étaient impossibles à réussir : la bonne réponse était stockée sous forme d'index au lieu du texte du choix.
