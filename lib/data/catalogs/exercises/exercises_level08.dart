@@ -36,7 +36,7 @@ final exercisesLevel08 = <Exercise>[
       'unwrap_or panique si l\'Option vaut None, contrairement à unwrap_or_else.',
       'unwrap_or et unwrap_or_else ne fonctionnent que sur Result<T, E>, jamais sur Option<T>.',
     ],
-    correctAnswer: '1',
+    correctAnswer: 'unwrap_or prend une valeur déjà calculée, unwrap_or_else prend une closure évaluée seulement si l\'Option vaut None.',
     explanation:
         'unwrap_or_else n\'évalue sa closure que si nécessaire (évaluation paresseuse), '
         'contrairement à unwrap_or dont l\'argument est déjà une valeur.',
@@ -94,7 +94,7 @@ final exercisesLevel08 = <Exercise>[
     title: 'Vrai ou faux : l\'opérateur ?',
     prompt: 'Vrai ou faux : on peut utiliser l\'opérateur ? dans n\'importe quelle fonction, quel que soit son type de retour.',
     choices: const ['Vrai', 'Faux'],
-    correctAnswer: '1',
+    correctAnswer: 'Faux',
     explanation:
         'L\'opérateur ? exige que la fonction englobante retourne un Result (ou Option) compatible avec l\'erreur propagée.',
     detailedCorrection:
@@ -157,7 +157,7 @@ final exercisesLevel08 = <Exercise>[
       'Clone pour ErreurApp',
       'Display pour i32',
     ],
-    correctAnswer: '1',
+    correctAnswer: 'From<ParseIntError> for ErreurApp',
     explanation:
         '? convertit automatiquement l\'erreur via From si les types d\'erreur diffèrent ; il faut donc un From<ParseIntError> for ErreurApp.',
     detailedCorrection:

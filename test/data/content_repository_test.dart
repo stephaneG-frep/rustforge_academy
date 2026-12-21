@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rustforge_academy/data/repositories/content_repository.dart';
+import 'package:rustforge_academy/domain/models/exercise.dart';
 
 void main() {
   const repository = ContentRepository();
@@ -61,6 +62,34 @@ void main() {
         expect(exercise.explanation, isNotEmpty, reason: exercise.id);
         expect(exercise.detailedCorrection, isNotEmpty, reason: exercise.id);
         expect(exercise.correctAnswer, isNotEmpty, reason: exercise.id);
+      }
+    });
+
+    test('la bonne réponse d\'un exercice à choix est le texte de l\'un des choix', () {
+      // L'écran compare le texte du choix sélectionné à correctAnswer :
+      // un index (ex. '1') rendrait l'exercice impossible à réussir.
+      const choiceTypes = {ExerciseType.qcm, ExerciseType.vraiFaux, ExerciseType.choisirType};
+      for (final exercise in repository.exercises.where((e) => choiceTypes.contains(e.type))) {
+        expect(exercise.choices, isNotEmpty, reason: exercise.id);
+        expect(exercise.choices, contains(exercise.correctAnswer), reason: exercise.id);
+        expect(exercise.choices.toSet().length, exercise.choices.length,
+            reason: '${exercise.id} : choix en double');
+      }
+    });
+
+    test('un exercice « remettre en ordre » a une réponse cohérente avec ses lignes', () {
+      for (final exercise in repository.exercises.where((e) => e.type == ExerciseType.remettreOrdre)) {
+        expect(exercise.orderedLines.length, greaterThan(1), reason: exercise.id);
+        expect(exercise.orderedLines.join('|'), exercise.correctAnswer, reason: exercise.id);
+      }
+    });
+
+    test('chaque note ligne par ligne pointe vers une ligne existante de l\'exemple', () {
+      for (final lesson in repository.levels.expand((l) => l.allLessons)) {
+        final lineCount = '\n'.allMatches(lesson.codeExample.code).length + 1;
+        for (final note in lesson.codeExample.lineNotes) {
+          expect(note.line, inInclusiveRange(1, lineCount), reason: '${lesson.id} : ligne ${note.line}');
+        }
       }
     });
 

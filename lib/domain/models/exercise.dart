@@ -57,8 +57,11 @@ class Exercise {
   /// Elles seront mélangées à l'affichage.
   final List<String> orderedLines;
 
-  /// Réponse correcte : index de choix (en String), texte attendu, ou
-  /// séquence jointe par « | » pour remettreOrdre.
+  /// Réponse correcte :
+  /// - qcm / vraiFaux / choisirType : le texte exact de l'un des [choices]
+  ///   (pas son index) ;
+  /// - remettreOrdre : les [orderedLines] jointes par « | » ;
+  /// - autres formats : le texte de la réponse attendue.
   final String correctAnswer;
 
   /// Explication courte affichée immédiatement après la réponse.

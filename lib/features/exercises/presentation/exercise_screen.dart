@@ -21,7 +21,9 @@ class ExerciseScreen extends ConsumerStatefulWidget {
 
 class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
   String? _selectedChoice;
-  List<String> _order = [];
+  /// Ordre affiché, exprimé en index dans [Exercise.orderedLines] : deux
+  /// lignes identiques (ex. deux `}`) restent ainsi distinctes.
+  List<int> _order = [];
   bool _revealed = false;
   bool? _isCorrect;
   Exercise? _initedFor;
@@ -33,7 +35,8 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
     _revealed = false;
     _isCorrect = null;
     if (exercise.type == ExerciseType.remettreOrdre) {
-      _order = [...exercise.orderedLines]..shuffle(Random(exercise.id.hashCode));
+      _order = List<int>.generate(exercise.orderedLines.length, (i) => i)
+        ..shuffle(Random(exercise.id.hashCode));
     }
   }
 
@@ -123,9 +126,9 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
                   });
                 },
           children: [
-            for (final line in _order)
+            for (final index in _order)
               Padding(
-                key: ValueKey(line),
+                key: ValueKey(index),
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -138,7 +141,7 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
                       const Icon(Icons.drag_handle_rounded, size: 18),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: Text(line, style: const TextStyle(fontFamily: 'monospace', fontSize: 13)),
+                        child: Text(exercise.orderedLines[index], style: const TextStyle(fontFamily: 'monospace', fontSize: 13)),
                       ),
                     ],
                   ),
@@ -152,7 +155,11 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
           child: FilledButton(
             onPressed: _revealed
                 ? null
-                : () => _submit(exercise, _order.join('|') == exercise.correctAnswer),
+                : () => _submit(
+                    exercise,
+                    _order.map((i) => exercise.orderedLines[i]).join('|') ==
+                        exercise.correctAnswer,
+                  ),
             child: const Text('Valider l\'ordre'),
           ),
         ),

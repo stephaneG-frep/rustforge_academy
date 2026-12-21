@@ -18,7 +18,7 @@ final exercisesLevel02 = <Exercise>[
       'Le programme ne compile pas : x est immuable',
       'Le programme compile mais plante à l\'exécution',
     ],
-    correctAnswer: '2',
+    correctAnswer: 'Le programme ne compile pas : x est immuable',
     explanation: 'x est déclarée avec let sans mut : elle est immuable, donc x = 6; est refusé à la compilation.',
     detailedCorrection:
         'x est déclarée avec let x = 5; sans le mot-clé mut, ce qui la rend immuable dès son '
@@ -44,7 +44,7 @@ final exercisesLevel02 = <Exercise>[
     println!("compteur externe : {}", compteur);
 }''',
     choices: const ['Vrai', 'Faux'],
-    correctAnswer: '1',
+    correctAnswer: 'Faux',
     explanation: 'Faux : le shadowing dans le bloc { } ne modifie que la copie locale au bloc ; à l\'extérieur, compteur vaut toujours 5.',
     detailedCorrection:
         'Le let compteur = compteur * 2; à l\'intérieur des accolades crée une nouvelle variable '
@@ -61,7 +61,7 @@ final exercisesLevel02 = <Exercise>[
     title: 'Quel type choisir ?',
     prompt: 'Vous voulez stocker l\'âge d\'une personne (toujours positif, jamais supérieur à 150). Quel est le type le plus approprié parmi les propositions ?',
     choices: const ['i64', 'u8', 'f64', 'char'],
-    correctAnswer: '1',
+    correctAnswer: 'u8',
     explanation: 'u8 (0 à 255) suffit largement pour un âge humain, toujours positif et borné : c\'est le plus économe en mémoire et le plus précis sémantiquement.',
     detailedCorrection:
         'u8 est le bon choix : un âge est toujours positif (pas besoin de signe) et ne dépasse '

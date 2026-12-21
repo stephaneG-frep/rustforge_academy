@@ -146,7 +146,7 @@ final exercisesLevel14 = <Exercise>[
       "std::fmt::Write",
       "tokio::net::TcpWriteExt",
     ],
-    correctAnswer: '1',
+    correctAnswer: 'tokio::io::AsyncWriteExt',
     explanation:
         "write_all(...).await est une méthode asynchrone apportée par le trait tokio::io::AsyncWriteExt.",
     detailedCorrection:
@@ -169,7 +169,7 @@ final exercisesLevel14 = <Exercise>[
         "recuperer_utilisateur() met 200 ms et recuperer_solde() met 150 ms, le temps total "
         "d'attente est d'environ 350 ms (200 + 150).",
     choices: const ["Vrai", "Faux"],
-    correctAnswer: '1',
+    correctAnswer: 'Faux',
     explanation:
         "join! exécute les Future en concurrence, pas séquentiellement ; le temps total est "
         "proche du plus long délai, pas de la somme.",

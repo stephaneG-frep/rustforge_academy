@@ -15,7 +15,7 @@ final exercisesLevel09 = <Exercise>[
       "Cette fonction ne peut être appelée qu'avec des types numériques comme i32 ou f64.",
       "Le trait bound PartialOrd + Copy est optionnel : Rust déduit automatiquement les opérations nécessaires.",
     ],
-    correctAnswer: '1',
+    correctAnswer: 'Le compilateur génère une version spécialisée de la fonction pour chaque type concret réellement utilisé (monomorphisation), sans coût supplémentaire à l\'exécution.',
     explanation:
         "Rust monomorphise les génériques : chaque type utilisé produit du code spécialisé au moment de la compilation.",
     detailedCorrection:
@@ -143,7 +143,7 @@ final exercisesLevel09 = <Exercise>[
         "la syntaxe valeur.fonction_associee(), du moment qu'elle est définie dans le bloc impl "
         "du type. »",
     choices: ['Vrai', 'Faux'],
-    correctAnswer: '1',
+    correctAnswer: 'Faux',
     explanation:
         "Une fonction associée n'a pas de paramètre self : elle ne peut être appelée que via Type::fonction(), jamais via une instance.",
     detailedCorrection:

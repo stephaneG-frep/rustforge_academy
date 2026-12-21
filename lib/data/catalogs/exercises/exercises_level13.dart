@@ -13,7 +13,7 @@ final exercisesLevel13 = <Exercise>[
       "Il relance le thread enfant depuis son point de départ.",
       "Il n'a aucun effet si le thread enfant est déjà en cours d'exécution.",
     ],
-    correctAnswer: '1',
+    correctAnswer: 'Il bloque le thread appelant jusqu\'à la fin du thread enfant, puis récupère son résultat.',
     explanation:
         "join() bloque l'appelant jusqu'à la fin du thread, et unwrap() en extrait le résultat.",
     detailedCorrection:
@@ -109,7 +109,7 @@ final exercisesLevel13 = <Exercise>[
         "Vrai ou faux : on peut remplacer Arc<Mutex<T>> par Rc<Mutex<T>> dans du code utilisant "
         "thread::spawn ; cela compile et fonctionne exactement de la même façon.",
     choices: const ["Vrai", "Faux"],
-    correctAnswer: '1',
+    correctAnswer: 'Faux',
     explanation: "Rc<T> n'implémente pas Send : le compilateur refuse de le transférer entre threads.",
     detailedCorrection:
         "C'est Faux. Rc<T> utilise un compteur de références non atomique pour des raisons de "

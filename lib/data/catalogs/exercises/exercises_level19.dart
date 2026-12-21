@@ -149,7 +149,7 @@ final exercisesLevel19 = <Exercise>[
       'fn planifier(tache: &str, flags: u8)',
     ],
     orderedLines: const [],
-    correctAnswer: '1',
+    correctAnswer: 'fn planifier(tache: &str, priorite: Priorite, frequence: Frequence)',
     explanation: 'Remplacer les deux booléens par deux enums nommés, Priorite et Frequence, rend chaque argument explicite à l\'appel, sans ambiguïté ni consultation de la signature.',
     detailedCorrection: 'fn planifier(tache: &str, priorite: Priorite, frequence: Frequence) élimine le boolean trap : l\'appel planifier("Rapport", Priorite::Urgente, Frequence::Recurrente) se lit sans ambiguïté. Garder (bool, bool) tel quel, ou le remplacer par un tuple (bool, bool), ne change rien au problème : le tuple est aussi peu explicite qu\'une liste de paramètres bool, l\'ambiguïté à l\'appel demeure entière. Un flags: u8 empaquetant des bits est encore pire pour la lisibilité : il faudrait connaître la signification de chaque bit et faire des opérations bit à bit pour le construire ou le lire, ce qui est l\'opposé du clean code, même si c\'est parfois justifié pour des raisons de performance extrême dans un contexte très spécifique, jamais le cas ici.',
   ),

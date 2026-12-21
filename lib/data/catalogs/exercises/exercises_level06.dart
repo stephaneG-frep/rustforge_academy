@@ -13,7 +13,7 @@ final exercisesLevel06 = <Exercise>[
       'Les tuple structs n\'existent pas en Rust, seules les structs à champs nommés sont valides.',
       'Une tuple struct est identique à un tuple classique, ce n\'est qu\'une question de style d\'écriture.',
     ],
-    correctAnswer: '1',
+    correctAnswer: 'Une struct à champs nommés accède à ses données par nom (.champ), une tuple struct y accède par position (.0, .1...).',
     explanation:
         'Les champs nommés se lisent par nom (.nom), ceux d\'une tuple struct par position (.0, .1...).',
     detailedCorrection:
@@ -70,7 +70,7 @@ final exercisesLevel06 = <Exercise>[
     title: 'Option<T> et valeurs nulles',
     prompt: 'Vrai ou faux : en Rust, une variable de type i32 peut valoir None si on ne lui a pas encore assigné de valeur.',
     choices: const ['Vrai', 'Faux'],
-    correctAnswer: '1',
+    correctAnswer: 'Faux',
     explanation: 'i32 n\'est pas un type « nullable » : seule une valeur de type Option<i32> peut valoir None.',
     detailedCorrection:
         'C\'est faux. En Rust, un i32 est toujours un vrai nombre entier : il n\'existe aucune '
@@ -151,7 +151,7 @@ final exercisesLevel06 = <Exercise>[
     prompt:
         'Dans `impl Rectangle { const AIRE_MAXIMALE: f64 = 10_000.0; }`, quel est le type de l\'expression Rectangle::AIRE_MAXIMALE ?',
     choices: const ['f64', 'Rectangle', '&f64', 'Option<f64>'],
-    correctAnswer: '0',
+    correctAnswer: 'f64',
     explanation:
         'AIRE_MAXIMALE est déclarée avec le type f64 ; y accéder via Rectangle::AIRE_MAXIMALE renvoie directement une valeur de ce type.',
     detailedCorrection:

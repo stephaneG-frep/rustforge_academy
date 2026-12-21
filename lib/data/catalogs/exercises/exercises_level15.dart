@@ -13,7 +13,7 @@ final exercisesLevel15 = <Exercise>[
       "Option<String>",
       "Vec<u8>",
     ],
-    correctAnswer: '1',
+    correctAnswer: 'Result<String, std::io::Error>',
     explanation:
         "La lecture d'un fichier peut échouer, donc le résultat est encapsulé dans un Result, pas "
         "retourné directement.",
@@ -42,7 +42,7 @@ final exercisesLevel15 = <Exercise>[
           "dossiers manquants.",
       "Le programme ne compile pas.",
     ],
-    correctAnswer: '1',
+    correctAnswer: 'fs::write échoue avec une erreur d\'I/O car les dossiers parents n\'existent pas ; il faut les créer avant, par exemple avec fs::create_dir_all.',
     explanation:
         "fs::write ne crée jamais les dossiers parents : il faut les créer explicitement avec "
         "fs::create_dir_all avant d'écrire.",

@@ -120,7 +120,7 @@ final exercisesLevel18 = <Exercise>[
       'Les macros procédurales s\'exécutent au moment de l\'exécution du programme final, comme des fonctions normales.',
       '#[derive(Clone)] écrit littéralement le code source de l\'implémentation dans le fichier .rs d\'origine, visible par un simple Ctrl+F.',
     ],
-    correctAnswer: '1',
+    correctAnswer: 'Une macro procédurale reçoit et produit un TokenStream, et peut prendre la forme d\'une macro derive, d\'une macro attribut, ou d\'une macro de type fonction.',
     explanation: 'Il existe trois formes de macros procédurales (derive, attribut, fonction-like), toutes basées sur une transformation de TokenStream en TokenStream réalisée à la compilation.',
     detailedCorrection:
         'La réponse correcte est B (index 1). Rust distingue trois formes de macros procédurales, toutes '
@@ -228,7 +228,7 @@ final exercisesLevel18 = <Exercise>[
       'let kilometres: f64 = 0.0; let miles: f64 = 0.0;',
       'enum Distance { Kilometres(f64), Miles(f64) } utilisé partout sans jamais distinguer les deux variantes dans les signatures',
     ],
-    correctAnswer: '1',
+    correctAnswer: 'struct Kilometres(f64); et struct Miles(f64);',
     explanation: 'struct Kilometres(f64) et struct Miles(f64) (pattern newtype) créent deux types réellement distincts pour le compilateur, contrairement à un simple alias de type qui reste totalement interchangeable avec f64.',
     detailedCorrection:
         'La réponse correcte est B (index 1) : le pattern newtype, struct Kilometres(f64); et struct '

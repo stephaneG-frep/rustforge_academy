@@ -55,7 +55,7 @@ final exercisesLevel07 = <Exercise>[
     title: 'Choisir le bon type : que retourne or_insert ?',
     prompt: 'Dans `let compte = carte.entry(cle).or_insert(0);`, quel est le type de compte si carte est une HashMap<String, i32> ?',
     choices: const ['i32', '&mut i32', 'Option<i32>', 'String'],
-    correctAnswer: '1',
+    correctAnswer: '&mut i32',
     explanation:
         'or_insert retourne une référence mutable vers la valeur (existante ou tout juste insérée), pas la valeur elle-même.',
     detailedCorrection:
@@ -106,7 +106,7 @@ final exercisesLevel07 = <Exercise>[
       'v.iter().position(|&n| n % 2 == 0)',
       'v.contains_key(&0)',
     ],
-    correctAnswer: '1',
+    correctAnswer: 'v.iter().find(|&&n| n % 2 == 0)',
     explanation:
         'find retourne directement Option<&T> pour le premier élément satisfaisant une condition arbitraire, ici être pair.',
     detailedCorrection:
@@ -149,7 +149,7 @@ final exercisesLevel07 = <Exercise>[
     title: 'Vrai ou faux : zip et longueurs différentes',
     prompt: 'Vrai ou faux : si on utilise zip sur deux Vec de longueurs différentes (3 et 5 éléments), le programme panique à l\'exécution.',
     choices: const ['Vrai', 'Faux'],
-    correctAnswer: '1',
+    correctAnswer: 'Faux',
     explanation:
         'zip s\'arrête silencieusement dès que le plus court des deux itérateurs est épuisé, sans jamais paniquer.',
     detailedCorrection:

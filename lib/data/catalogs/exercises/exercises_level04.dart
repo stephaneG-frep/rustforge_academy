@@ -41,7 +41,7 @@ final exercisesLevel04 = <Exercise>[
       'Il manque le mot-clé return devant x * x',
       'Le paramètre x devrait être mut',
     ],
-    correctAnswer: '1',
+    correctAnswer: 'Le point-virgule transforme x * x en statement qui vaut (), incompatible avec le retour attendu i32',
     explanation:
         'Le point-virgule après x * x en fait un statement qui s\'évalue à (), alors que la '
         'fonction annonce -> i32 : les types ne correspondent pas.',
@@ -78,7 +78,7 @@ fn main() {
     println!("{}", mathematiques::interne_non_publique());
 }''',
     choices: const ['Vrai', 'Faux'],
-    correctAnswer: '1',
+    correctAnswer: 'Faux',
     explanation:
         'Faux : interne_non_publique n\'est pas déclarée pub, elle est donc privée au module '
         'mathematiques et inaccessible depuis main.',

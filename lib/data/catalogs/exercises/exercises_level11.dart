@@ -10,7 +10,7 @@ final exercisesLevel11 = <Exercise>[
         "Affirmation : « En Rust, une fonction classique déclarée avec fn peut capturer une "
         "variable locale de la fonction qui l'entoure, exactement comme une closure. »",
     choices: ['Vrai', 'Faux'],
-    correctAnswer: '1',
+    correctAnswer: 'Faux',
     explanation:
         "Une fonction fn n'a accès qu'à ses paramètres explicites et aux éléments globaux : elle "
         "ne capture jamais de variable locale de son environnement.",
@@ -37,7 +37,7 @@ final exercisesLevel11 = <Exercise>[
       'FnOnce() -> String',
       'Copy() -> String',
     ],
-    correctAnswer: '2',
+    correctAnswer: 'FnOnce() -> String',
     explanation:
         "Consommer une valeur capturée (move) rend la closure appelable une seule fois : seul FnOnce l'accepte.",
     detailedCorrection:
@@ -166,7 +166,7 @@ final exercisesLevel11 = <Exercise>[
     prompt:
         "Que produit `vec![1, 2, 3, 4, 5].iter().skip(1).take(2).copied().collect::<Vec<i32>>()` ?",
     choices: ['[1, 2]', '[2, 3]', '[4, 5]', '[1, 2, 3, 4, 5]'],
-    correctAnswer: '1',
+    correctAnswer: '[2, 3]',
     explanation:
         "skip(1) retire le premier élément (1), puis take(2) garde les deux éléments suivants parmi ce qui reste (2 et 3).",
     detailedCorrection:

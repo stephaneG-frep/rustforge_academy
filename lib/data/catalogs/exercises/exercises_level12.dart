@@ -48,7 +48,7 @@ final exercisesLevel12 = <Exercise>[
       "Le code compile mais ne fait rien : drop() n'est appelé qu'automatiquement en fin de portée.",
       'Le code compile uniquement si la valeur est enveloppée dans un Box<T>.',
     ],
-    correctAnswer: '1',
+    correctAnswer: 'Le code ne compile pas : Rust interdit l\'appel explicite à la méthode drop() du trait Drop, pour éviter un double nettoyage.',
     explanation:
         "Le compilateur bloque volontairement l'appel direct à .drop() ; pour un nettoyage anticipé, on utilise la fonction libre std::mem::drop(valeur).",
     detailedCorrection:
@@ -188,7 +188,7 @@ final exercisesLevel12 = <Exercise>[
         "Affirmation : « Comme RefCell<T>, un usage incorrect de Cell<T> peut provoquer une "
         "panique à l'exécution du type « already borrowed ». »",
     choices: ['Vrai', 'Faux'],
-    correctAnswer: '1',
+    correctAnswer: 'Faux',
     explanation:
         "Cell<T> ne distribue jamais de référence vers son contenu : il n'y a donc rien à vérifier à l'exécution, et aucune panique « already borrowed » n'est possible.",
     detailedCorrection:

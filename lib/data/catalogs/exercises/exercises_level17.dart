@@ -8,7 +8,7 @@ final exercisesLevel17 = <Exercise>[
     title: 'Versionnage sémantique des dépendances',
     prompt: 'Vrai ou faux : avec la ligne serde = "1.4" dans Cargo.toml, Cargo peut automatiquement mettre à jour la dépendance vers la version 2.0.0 si elle est publiée, sans aucune intervention de votre part.',
     choices: const ['Vrai', 'Faux'],
-    correctAnswer: '1',
+    correctAnswer: 'Faux',
     explanation: 'Faux : "1.4" est une contrainte caret (^1.4) qui autorise les versions compatibles jusqu\'à la version majeure suivante exclue (>= 1.4.0, < 2.0.0) ; passer en 2.0.0 nécessite de modifier Cargo.toml manuellement.',
     detailedCorrection:
         'La réponse correcte est Faux (index 1). Écrire serde = "1.4" dans Cargo.toml équivaut par défaut à '
@@ -112,7 +112,7 @@ final exercisesLevel17 = <Exercise>[
       'Trois crates : le crate bibliothèque (src/lib.rs), le crate binaire principal (src/main.rs), et le crate binaire src/bin/second_outil.rs.',
       'Zéro crate : seul le package compte, la notion de crate n\'existe pas pour Cargo.',
     ],
-    correctAnswer: '2',
+    correctAnswer: 'Trois crates : le crate bibliothèque (src/lib.rs), le crate binaire principal (src/main.rs), et le crate binaire src/bin/second_outil.rs.',
     explanation: 'src/lib.rs et src/main.rs sont chacun une racine de crate, et chaque fichier de src/bin/ ajoute un crate binaire supplémentaire : trois crates au total ici.',
     detailedCorrection:
         'La réponse correcte est C (index 2) : trois crates. src/lib.rs est la racine du crate bibliothèque, '

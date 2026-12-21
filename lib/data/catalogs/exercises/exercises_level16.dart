@@ -19,7 +19,7 @@ final exercisesLevel16 = <Exercise>[
       'Le test réussit quand même, car assert_eq! ne fait que comparer les types.',
       'Le programme s\'arrête immédiatement à la compilation, avant même l\'exécution des tests.',
     ],
-    correctAnswer: '1',
+    correctAnswer: 'Le test panique et échoue, en affichant les deux valeurs comparées (left et right).',
     explanation: 'assert_eq! panique dès que les deux valeurs comparées diffèrent, en affichant clairement les deux côtés (left et right) pour faciliter le diagnostic.',
     detailedCorrection:
         'La réponse correcte est B (index 1). Quand resultat (4) est différent de 5, assert_eq! déclenche '
@@ -45,7 +45,7 @@ final exercisesLevel16 = <Exercise>[
         '    Ok(())\n'
         '}',
     choices: const ['()', 'Result<(), String>', 'Option<String>', 'bool'],
-    correctAnswer: '1',
+    correctAnswer: 'Result<(), String>',
     explanation: 'Un test qui utilise ? doit retourner un Result<(), E> : Ok(()) signale un succès, Err(e) fait échouer le test en affichant e.',
     detailedCorrection:
         'La réponse correcte est B (index 1), Result<(), String> : cargo test reconnaît spécifiquement les '
