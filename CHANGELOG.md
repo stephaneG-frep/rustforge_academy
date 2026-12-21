@@ -4,6 +4,8 @@
 
 ### Ajouté
 - 262 exercices d'entraînement pour les 20 niveaux : chaque leçon propose désormais 3 exercices, de formats tous différents, listés dans l'écran de la leçon.
+- 5 nouveaux mini-projets pour les notions avancées (itérateurs, Rc/Weak, threads, bibliothèque testée, optimisation mesurée avec criterion) : 20 projets au total, classés selon le niveau à partir duquel ils sont faisables.
+- Chaque projet indique son niveau conseillé et propose 3 défis « Pour aller plus loin ».
 
 ### Corrigé
 - 36 exercices à choix (QCM, vrai/faux, choisir le type) étaient impossibles à réussir : la bonne réponse était stockée sous forme d'index au lieu du texte du choix.
@@ -14,9 +16,11 @@
 - Le pourcentage global pouvait être faussé (voire dépasser 100 %) par des leçons renommées ou supprimées.
 - Les écrans niveau, erreur et projet plantaient sur un identifiant inconnu ; ils affichent maintenant « introuvable ».
 - Des réglages corrompus pouvaient faire planter le démarrage.
+- Les badges et les titres d'encadrés trop longs débordaient sur les petits écrans ou avec un grand texte d'accessibilité ; ils passent désormais à la ligne.
 - Le réglage « Animations » n'avait aucun effet : il désactive désormais les transitions de page et l'animation du graphique.
 
 ### Modifié
+- Les 15 projets existants ont été réécrits : étapes plus détaillées, plus d'indices, solutions complètes. Le projet « API HTTP » enregistre désormais vraiment la route POST qu'il annonce, et le jeu de devinette précise la version de rand utilisée. Les projets terminés restent marqués comme tels.
 - Polices Manrope et JetBrains Mono embarquées (licence OFL, visible dans la page Licences) : plus aucun téléchargement au lancement, l'application est réellement 100 % hors ligne. Suppression de `google_fonts`.
 - Stockage : `hive` (non maintenu) remplacé par `hive_ce`, au format de données compatible.
 - Android : signature de release via `android/key.properties` (voir README) ; à défaut, avertissement et signature debug.

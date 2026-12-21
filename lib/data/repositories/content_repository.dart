@@ -26,6 +26,10 @@ class ContentRepository {
   LearningLevel? levelById(String id) =>
       levels.where((l) => l.id == id).cast<LearningLevel?>().firstOrNull;
 
+  /// Niveau d'index [index] (1 à 20), ou `null` s'il n'existe pas.
+  LearningLevel? levelByIndex(int index) =>
+      levels.where((l) => l.index == index).cast<LearningLevel?>().firstOrNull;
+
   Lesson? lessonById(String id) {
     for (final level in levels) {
       for (final chapter in level.chapters) {

@@ -128,10 +128,37 @@ void main() {
       expect(repository.revisionCards.length, greaterThanOrEqualTo(15));
     });
 
-    test('contient les 15 mini-projets, numérotés 1 à 15', () {
-      expect(repository.projects.length, 15);
-      final indices = repository.projects.map((p) => p.index).toList()..sort();
-      expect(indices, List.generate(15, (i) => i + 1));
+    test('contient les 20 mini-projets, numérotés 1 à 20 dans l\'ordre', () {
+      expect(repository.projects.length, 20);
+      expect(repository.projects.map((p) => p.index).toList(), List.generate(20, (i) => i + 1));
+    });
+
+    test('les identifiants de projet sont uniques, et ceux des 15 projets d\'origine sont conservés', () {
+      final ids = repository.projects.map((p) => p.id).toList();
+      expect(ids.toSet().length, ids.length);
+      for (final id in [
+        'proj-01-hello-rust', 'proj-02-calculatrice', 'proj-03-convertisseur', 'proj-04-devinette',
+        'proj-05-mot-de-passe', 'proj-06-gestionnaire-taches', 'proj-07-analyseur-texte',
+        'proj-08-carnet-adresses', 'proj-09-json-reader', 'proj-10-explorateur-fichiers',
+        'proj-11-gestion-erreurs', 'proj-12-api-simple', 'proj-13-sqlite', 'proj-14-cli-arguments',
+        'proj-15-final',
+      ]) {
+        expect(ids, contains(id), reason: 'la progression enregistrée sous $id serait perdue');
+      }
+    });
+
+    test('chaque projet est complet et suit l\'ordre du parcours', () {
+      var niveauPrecedent = 0;
+      for (final p in repository.projects) {
+        expect(repository.levelByIndex(p.recommendedLevel), isNotNull, reason: p.id);
+        expect(p.recommendedLevel, greaterThanOrEqualTo(niveauPrecedent), reason: '${p.id} est placé avant un projet plus simple');
+        niveauPrecedent = p.recommendedLevel;
+        expect(p.difficulty, inInclusiveRange(1, 5), reason: p.id);
+        expect(p.steps.length, greaterThanOrEqualTo(5), reason: p.id);
+        expect(p.hints.length, greaterThanOrEqualTo(3), reason: p.id);
+        expect(p.challenges.length, greaterThanOrEqualTo(3), reason: p.id);
+        expect(p.solutionCode.trim(), isNotEmpty, reason: p.id);
+      }
     });
 
     test('lessonById retrouve une leçon connue et null pour un id inconnu', () {

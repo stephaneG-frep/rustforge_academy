@@ -152,7 +152,12 @@ class _ProjectsTab extends ConsumerWidget {
                           size: 7,
                           color: i < project.difficulty ? AppColors.copper : Theme.of(context).colorScheme.surfaceContainerHighest,
                         ),
-                      ).expand((w) => [w, const SizedBox(width: 3)]).toList(),
+                      ).expand((w) => [w, const SizedBox(width: 3)]).toList()
+                        ..add(const SizedBox(width: 6))
+                        ..add(Text(
+                          'Niveau ${project.recommendedLevel}',
+                          style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                        )),
                     ),
                   ],
                 ),

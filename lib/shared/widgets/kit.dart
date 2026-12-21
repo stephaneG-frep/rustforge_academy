@@ -129,12 +129,14 @@ class CalloutBox extends StatelessWidget {
             children: [
               Icon(icon, color: color, size: 18),
               const SizedBox(width: 8),
-              Text(
-                title,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: color,
-                    ),
+              Flexible(
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: color,
+                      ),
+                ),
               ),
             ],
           ),
@@ -180,9 +182,12 @@ class BadgeChip extends StatelessWidget {
             Icon(icon, size: 14, color: accent),
             const SizedBox(width: 4),
           ],
-          Text(
-            label,
-            style: TextStyle(color: accent, fontWeight: FontWeight.w700, fontSize: 12),
+          // Flexible : un libellé trop long passe à la ligne au lieu de déborder.
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(color: accent, fontWeight: FontWeight.w700, fontSize: 12),
+            ),
           ),
         ],
       ),

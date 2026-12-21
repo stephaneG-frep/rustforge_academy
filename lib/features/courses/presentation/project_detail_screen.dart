@@ -26,6 +26,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     final project = content.projectById(widget.projectId);
     if (project == null) return const NotFoundScaffold(title: 'Projet introuvable');
     final done = progress.completedProjectIds.contains(project.id);
+    final level = content.levelByIndex(project.recommendedLevel);
 
     return Scaffold(
       appBar: AppBar(title: Text('Projet ${project.index}')),
@@ -47,6 +48,13 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                   size: 8,
                   color: i < project.difficulty ? AppColors.copper : Theme.of(context).colorScheme.surfaceContainerHighest,
                 )).expand((w) => [w, const SizedBox(width: 4)]).toList(),
+          ),
+          const SizedBox(height: 12),
+          BadgeChip(
+            icon: Icons.school_rounded,
+            label: level == null
+                ? 'Après le niveau ${project.recommendedLevel}'
+                : 'Après le niveau ${level.index} · ${level.title}',
           ),
           const SizedBox(height: 18),
           Text('Objectif', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
@@ -73,6 +81,10 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
             ),
           const SizedBox(height: 12),
           CalloutBox(kind: CalloutKind.tip, title: 'Indices', items: project.hints),
+          if (project.challenges.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            CalloutBox(kind: CalloutKind.keyPoint, title: 'Pour aller plus loin', items: project.challenges),
+          ],
           const SizedBox(height: 20),
           OutlinedButton.icon(
             onPressed: () => setState(() => _showSolution = !_showSolution),
