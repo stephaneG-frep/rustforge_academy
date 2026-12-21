@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 import '../../domain/models/app_settings.dart';
 
@@ -13,13 +13,23 @@ class SettingsRepository {
   static const _kAnimations = 'animationsEnabled';
 
   AppSettings load() {
-    final modeIndex = _box.get(_kThemeMode) as int?;
+    // Lecture défensive : une valeur absente, d'un autre type ou hors bornes
+    // (données corrompues) retombe sur la valeur par défaut au lieu de planter.
+    final modeIndex = _box.get(_kThemeMode);
     return AppSettings(
-      themeMode: modeIndex != null
+      themeMode: modeIndex is int && modeIndex >= 0 && modeIndex < ThemeMode.values.length
           ? ThemeMode.values[modeIndex]
           : ThemeMode.system,
-      textScale: (_box.get(_kTextScale) as num?)?.toDouble() ?? 1.0,
-      animationsEnabled: (_box.get(_kAnimations) as bool?) ?? true,
+      textScale: switch (_box.get(_kTextScale)) {
+        final num scale => scale
+            .toDouble()
+            .clamp(AppSettings.minTextScale, AppSettings.maxTextScale),
+        _ => 1.0,
+      },
+      animationsEnabled: switch (_box.get(_kAnimations)) {
+        final bool enabled => enabled,
+        _ => true,
+      },
     );
   }
 

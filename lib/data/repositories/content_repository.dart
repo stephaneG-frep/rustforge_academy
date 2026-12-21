@@ -22,8 +22,9 @@ class ContentRepository {
 
   List<LearningLevel> get levels => levelsCatalog;
 
-  LearningLevel levelById(String id) =>
-      levels.firstWhere((l) => l.id == id);
+  /// `null` si l'identifiant est inconnu (lien obsolète, URL saisie à la main).
+  LearningLevel? levelById(String id) =>
+      levels.where((l) => l.id == id).cast<LearningLevel?>().firstOrNull;
 
   Lesson? lessonById(String id) {
     for (final level in levels) {
@@ -64,6 +65,9 @@ class ContentRepository {
 
   List<RustErrorEntry> get errors => errorsCatalog;
 
+  RustErrorEntry? errorById(String id) =>
+      errors.where((e) => e.id == id).cast<RustErrorEntry?>().firstOrNull;
+
   List<RevisionCard> get revisionCards => revisionCatalog;
 
   List<ReferenceEntry> get referenceEntries => referenceCatalog;
@@ -72,6 +76,9 @@ class ContentRepository {
       referenceEntries.map((e) => e.category).toSet().toList()..sort();
 
   List<ProjectItem> get projects => projectsCatalog;
+
+  ProjectItem? projectById(String id) =>
+      projects.where((p) => p.id == id).cast<ProjectItem?>().firstOrNull;
 
   List<PlaygroundExample> get playgroundExamples => playgroundExamplesCatalog;
 
@@ -93,8 +100,7 @@ class ContentRepository {
     return all.isEmpty ? null : all.last;
   }
 
-  /// Recherche simple insensible à la casse sur le titre/description des
-  /// leçons, entrées de référence et fiches de révision.
+  /// Recherche simple, insensible à la casse, dans l'aide-mémoire.
   List<ReferenceEntry> searchReference(String query) {
     if (query.trim().isEmpty) return referenceEntries;
     final q = query.toLowerCase();
@@ -104,17 +110,6 @@ class ContentRepository {
             e.description.toLowerCase().contains(q) ||
             e.category.toLowerCase().contains(q) ||
             e.syntax.toLowerCase().contains(q))
-        .toList();
-  }
-
-  List<Lesson> searchLessons(String query) {
-    if (query.trim().isEmpty) return const [];
-    final q = query.toLowerCase();
-    return levels
-        .expand((l) => l.allLessons)
-        .where((lesson) =>
-            lesson.title.toLowerCase().contains(q) ||
-            lesson.objective.toLowerCase().contains(q))
         .toList();
   }
 }

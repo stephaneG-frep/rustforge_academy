@@ -7,9 +7,14 @@ abstract final class ProgressCalculator {
     required List<LearningLevel> levels,
     required UserProgress progress,
   }) {
-    final total = levels.fold<int>(0, (sum, l) => sum + l.lessonCount);
-    if (total == 0) return 0;
-    return (progress.completedLessonIds.length / total) * 100;
+    final lessons = levels.expand((l) => l.allLessons).toList();
+    if (lessons.isEmpty) return 0;
+    // On ne compte que les leçons qui existent encore : un identifiant
+    // stocké puis renommé/supprimé ne doit pas fausser (ni dépasser) 100 %.
+    final done = lessons
+        .where((l) => progress.completedLessonIds.contains(l.id))
+        .length;
+    return (done / lessons.length) * 100;
   }
 
   static double levelPercent({
@@ -27,6 +32,8 @@ abstract final class ProgressCalculator {
     required LearningLevel level,
     required UserProgress progress,
   }) {
-    return level.allLessons.every((l) => progress.completedLessonIds.contains(l.id));
+    final lessons = level.allLessons;
+    return lessons.isNotEmpty &&
+        lessons.every((l) => progress.completedLessonIds.contains(l.id));
   }
 }

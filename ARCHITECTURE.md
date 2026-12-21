@@ -65,7 +65,9 @@ Trois boîtes Hive, ouvertes une fois au démarrage (`HiveBoxes.init()` dans `ma
 - `rustforge_settings` — thème, échelle de texte, animations.
 - `rustforge_snippets` — snippets du Playground.
 
-Aucune donnée ne quitte l'appareil : il n'y a aucun appel réseau dans l'application (hors chargement des polices Google Fonts, mis en cache après le premier lancement).
+Le stockage utilise Hive CE (`hive_ce`), fork maintenu de Hive dont le format de fichier est compatible : les données existantes sont relues telles quelles.
+
+Aucune donnée ne quitte l'appareil : il n'y a aucun appel réseau dans l'application. Les polices (Manrope, JetBrains Mono) sont embarquées dans `assets/fonts/` et leurs licences OFL enregistrées au démarrage (`LicenseRegistry`, dans `main.dart`).
 
 ## Tests
 

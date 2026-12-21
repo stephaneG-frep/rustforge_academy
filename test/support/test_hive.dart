@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:rustforge_academy/core/storage/hive_boxes.dart';
 
 /// Initialise des boîtes Hive isolées dans un dossier temporaire, pour que

@@ -13,9 +13,6 @@ void main() {
   late Directory tempDir;
 
   setUpAll(() {
-    // google_fonts récupère les polices à la demande (et les met en cache
-    // localement) : on laisse le chargement réseau actif plutôt que de
-    // bundler des fichiers .ttf uniquement pour les tests.
     PackageInfo.setMockInitialValues(
       appName: 'RustForge Academy',
       packageName: 'com.rustforge.rustforge_academy',

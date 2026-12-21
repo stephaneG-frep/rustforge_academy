@@ -13,7 +13,8 @@ class ErrorDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final content = ref.watch(contentRepositoryProvider);
-    final error = content.errors.firstWhere((e) => e.id == errorId);
+    final error = content.errorById(errorId);
+    if (error == null) return const NotFoundScaffold(title: 'Erreur introuvable');
 
     return Scaffold(
       appBar: AppBar(title: const Text('Erreur expliquée')),
@@ -27,7 +28,7 @@ class ErrorDetailScreen extends ConsumerWidget {
               color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Text(error.originalMessage, style: const TextStyle(fontFamily: 'monospace', fontSize: 13)),
+            child: Text(error.originalMessage, style: const TextStyle(fontFamily: 'JetBrains Mono', fontSize: 13)),
           ),
           const SizedBox(height: 18),
           Text('En clair', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
@@ -57,7 +58,7 @@ class ErrorDetailScreen extends ConsumerWidget {
               color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Text(error.visualExplanation, style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5, height: 1.5)),
+            child: Text(error.visualExplanation, style: const TextStyle(fontFamily: 'JetBrains Mono', fontSize: 12.5, height: 1.5)),
           ),
         ],
       ),

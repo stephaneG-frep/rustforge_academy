@@ -168,7 +168,7 @@ class _RevisionCardTileState extends ConsumerState<_RevisionCardTile> {
                   color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Text(widget.card.miniExample!, style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
+                child: Text(widget.card.miniExample!, style: const TextStyle(fontFamily: 'JetBrains Mono', fontSize: 12)),
               ),
             ],
           ],

@@ -12,6 +12,25 @@ class LocalPlaygroundService implements PlaygroundService {
   @override
   String get engineName => 'Simulateur pédagogique local';
 
+  /// Nombre maximal d'étapes (instructions + tours de boucle) par exécution :
+  /// le simulateur tourne sur le thread de l'interface, une boucle géante
+  /// (`for i in 0..1_000_000_000`) figerait sinon l'application.
+  static const maxSteps = 100000;
+
+  /// Taille maximale de la sortie produite, en caractères.
+  static const maxOutputChars = 20000;
+
+  int _steps = 0;
+
+  void _tick() {
+    if (++_steps > maxSteps) {
+      throw const _SimError(
+        'error: exécution interrompue après $maxSteps étapes.\n'
+        '  = note: le simulateur limite la durée des programmes (boucle trop longue ou infinie ?).',
+      );
+    }
+  }
+
   @override
   Future<PlaygroundResult> run(String code) async {
     await Future<void>.delayed(const Duration(milliseconds: 300));
@@ -46,6 +65,7 @@ class LocalPlaygroundService implements PlaygroundService {
 
     final buffer = StringBuffer();
     final variables = <String, _Var>{};
+    _steps = 0;
     try {
       _runBlock(body, variables, buffer);
     } on _SimError catch (e) {
@@ -77,9 +97,34 @@ class LocalPlaygroundService implements PlaygroundService {
     return PlaygroundResult(output: output, isSimulated: true, success: true);
   }
 
+  /// Pour chaque caractère de [code], indique s'il fait partie d'une chaîne
+  /// littérale `"..."` (guillemets compris). Les accolades d'un format comme
+  /// `println!("{}", x)` ne doivent pas être prises pour des blocs.
+  static List<bool> _stringMask(String code) {
+    final mask = List<bool>.filled(code.length, false);
+    var inString = false;
+    for (var i = 0; i < code.length; i++) {
+      final c = code[i];
+      if (inString) {
+        mask[i] = true;
+        if (c == '\\') {
+          if (i + 1 < code.length) mask[++i] = true;
+        } else if (c == '"') {
+          inString = false;
+        }
+      } else if (c == '"') {
+        inString = true;
+        mask[i] = true;
+      }
+    }
+    return mask;
+  }
+
   String? _extractMainBody(String code, int openBraceIndex) {
+    final inString = _stringMask(code);
     var depth = 0;
     for (var i = openBraceIndex; i < code.length; i++) {
+      if (inString[i]) continue;
       if (code[i] == '{') depth++;
       if (code[i] == '}') {
         depth--;
@@ -92,8 +137,11 @@ class LocalPlaygroundService implements PlaygroundService {
   }
 
   String? _checkBalance(String code, String open, String close) {
+    final inString = _stringMask(code);
     var depth = 0;
-    for (final rune in code.split('')) {
+    for (var i = 0; i < code.length; i++) {
+      if (inString[i]) continue;
+      final rune = code[i];
       if (rune == open) depth++;
       if (rune == close) depth--;
       if (depth < 0) {
@@ -112,6 +160,7 @@ class LocalPlaygroundService implements PlaygroundService {
       final stmt = raw.trim();
       if (stmt.isEmpty) continue;
       if (stmt.startsWith('//')) continue;
+      _tick();
       _runStatement(stmt, vars, out);
     }
   }
@@ -120,13 +169,15 @@ class LocalPlaygroundService implements PlaygroundService {
   /// (nécessaire pour ne pas couper une boucle `for` sur son premier `;`).
   List<String> _splitStatements(String block) {
     final result = <String>[];
+    final inString = _stringMask(block);
     var depth = 0;
     final current = StringBuffer();
     for (var i = 0; i < block.length; i++) {
       final c = block[i];
+      current.write(c);
+      if (inString[i]) continue;
       if (c == '{') depth++;
       if (c == '}') depth--;
-      current.write(c);
       if (c == ';' && depth == 0) {
         result.add(current.toString());
         current.clear();
@@ -184,6 +235,12 @@ class LocalPlaygroundService implements PlaygroundService {
         RegExp(r'^println!\s*\((.*)\)\s*;?$', dotAll: true).firstMatch(stmt);
     if (printMatch != null) {
       out.writeln(_evalPrintln(printMatch.group(1) ?? '', vars));
+      if (out.length > maxOutputChars) {
+        throw const _SimError(
+          'error: sortie interrompue au-delà de $maxOutputChars caractères.\n'
+          '  = note: le simulateur limite la taille de la sortie affichée.',
+        );
+      }
       return;
     }
 
@@ -199,6 +256,7 @@ class LocalPlaygroundService implements PlaygroundService {
       final loopBody = forMatch.group(5)!;
       final last = inclusive ? end : end - 1;
       for (var i = start; i <= last; i++) {
+        _tick();
         vars[loopVar] = _Var(i, false);
         _runBlock(loopBody, vars, out);
       }
@@ -297,7 +355,7 @@ class _Var {
 }
 
 class _SimError implements Exception {
-  _SimError(this.message);
+  const _SimError(this.message);
   final String message;
 }
 
@@ -388,13 +446,15 @@ class _ExprParser {
       return str;
     }
 
+    // Pas d'ancre `^` avec matchAsPrefix : elle désignerait le début de la
+    // chaîne entière et ferait échouer tout motif situé après la position 0.
     final numMatch =
-        RegExp(r'^[0-9]+\.[0-9]+').matchAsPrefix(_input, _pos);
+        RegExp(r'[0-9]+\.[0-9]+').matchAsPrefix(_input, _pos);
     if (numMatch != null) {
       _pos = numMatch.end;
       return double.parse(numMatch.group(0)!);
     }
-    final intMatch = RegExp(r'^[0-9]+').matchAsPrefix(_input, _pos);
+    final intMatch = RegExp(r'[0-9]+').matchAsPrefix(_input, _pos);
     if (intMatch != null) {
       _pos = intMatch.end;
       return int.parse(intMatch.group(0)!);
@@ -412,7 +472,7 @@ class _ExprParser {
     }
 
     final identMatch =
-        RegExp(r'^[A-Za-z_][A-Za-z0-9_]*').matchAsPrefix(_input, _pos);
+        RegExp(r'[A-Za-z_][A-Za-z0-9_]*').matchAsPrefix(_input, _pos);
     if (identMatch != null) {
       final name = identMatch.group(0)!;
       _pos = identMatch.end;

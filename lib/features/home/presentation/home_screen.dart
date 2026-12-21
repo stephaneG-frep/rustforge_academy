@@ -27,6 +27,7 @@ class HomeScreen extends ConsumerWidget {
       completed: progress.completedLessonIds,
     );
     final completedProjectsCount = progress.completedProjectIds.length;
+    final streak = progress.currentStreak(DateTime.now());
 
     return Scaffold(
       body: SafeArea(
@@ -57,9 +58,9 @@ class HomeScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    if (progress.streakDays > 0)
+                    if (streak > 0)
                       BadgeChip(
-                        label: '${progress.streakDays} j',
+                        label: '$streak j',
                         icon: Icons.local_fire_department_rounded,
                         color: AppColors.ember,
                       ),

@@ -114,11 +114,11 @@ class _ReferenceScreenState extends ConsumerState<ReferenceScreen> {
                                 color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: Text(entry.syntax, style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5)),
+                              child: Text(entry.syntax, style: const TextStyle(fontFamily: 'JetBrains Mono', fontSize: 12.5)),
                             ),
                             Text(entry.description, style: Theme.of(context).textTheme.bodySmall),
                             const SizedBox(height: 6),
-                            Text(entry.example, style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
+                            Text(entry.example, style: const TextStyle(fontFamily: 'JetBrains Mono', fontSize: 12)),
                           ],
                         ),
                       );

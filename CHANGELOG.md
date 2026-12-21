@@ -1,5 +1,24 @@
 # Changelog
 
+## Non publié
+
+### Corrigé
+- 36 exercices à choix (QCM, vrai/faux, choisir le type) étaient impossibles à réussir : la bonne réponse était stockée sous forme d'index au lieu du texte du choix.
+- « Remettre en ordre » plantait sur les exercices contenant deux lignes identiques (ex. deux `}`) ; le mélange initial ne peut plus tomber sur la solution.
+- Playground : les `println!` avec arguments (`println!("{}", x)`) et les expressions comme `x + 1` n'étaient pas reconnus (4 exemples fournis sur 5 échouaient) ; une boucle géante ou une sortie énorme pouvait figer l'application (exécution désormais plafonnée).
+- Un échec à un exercice déjà réussi effaçait la réussite.
+- La série de jours affichait une valeur périmée après une interruption.
+- Le pourcentage global pouvait être faussé (voire dépasser 100 %) par des leçons renommées ou supprimées.
+- Les écrans niveau, erreur et projet plantaient sur un identifiant inconnu ; ils affichent maintenant « introuvable ».
+- Des réglages corrompus pouvaient faire planter le démarrage.
+- Le réglage « Animations » n'avait aucun effet : il désactive désormais les transitions de page et l'animation du graphique.
+
+### Modifié
+- Polices Manrope et JetBrains Mono embarquées (licence OFL, visible dans la page Licences) : plus aucun téléchargement au lancement, l'application est réellement 100 % hors ligne. Suppression de `google_fonts`.
+- Stockage : `hive` (non maintenu) remplacé par `hive_ce`, au format de données compatible.
+- Android : signature de release via `android/key.properties` (voir README) ; à défaut, avertissement et signature debug.
+- Suppression de la dépendance inutilisée `flutter_animate` et de code mort.
+
 ## 1.0.0 — Version initiale
 
 Première version complète et livrable de RustForge Academy.

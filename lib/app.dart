@@ -15,8 +15,8 @@ class RustForgeApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'RustForge Academy',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
+      theme: AppTheme.light(animationsEnabled: settings.animationsEnabled),
+      darkTheme: AppTheme.dark(animationsEnabled: settings.animationsEnabled),
       themeMode: settings.themeMode,
       routerConfig: appRouter,
       builder: (context, child) {
@@ -24,6 +24,10 @@ class RustForgeApp extends ConsumerWidget {
         return MediaQuery(
           data: mediaQuery.copyWith(
             textScaler: TextScaler.linear(settings.textScale),
+            // Le réglage de l'app s'ajoute à celui du système : les widgets qui
+            // lisent MediaQuery.disableAnimations (graphiques...) le respectent.
+            disableAnimations:
+                mediaQuery.disableAnimations || !settings.animationsEnabled,
           ),
           child: child ?? const SizedBox.shrink(),
         );

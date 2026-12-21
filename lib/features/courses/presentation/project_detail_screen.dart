@@ -23,7 +23,8 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
   Widget build(BuildContext context) {
     final content = ref.watch(contentRepositoryProvider);
     final progress = ref.watch(progressControllerProvider);
-    final project = content.projects.firstWhere((p) => p.id == widget.projectId);
+    final project = content.projectById(widget.projectId);
+    if (project == null) return const NotFoundScaffold(title: 'Projet introuvable');
     final done = progress.completedProjectIds.contains(project.id);
 
     return Scaffold(

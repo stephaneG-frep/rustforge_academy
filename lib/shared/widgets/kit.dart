@@ -191,6 +191,23 @@ class BadgeChip extends StatelessWidget {
 }
 
 /// État vide générique (aucun favori, aucun résultat de recherche...).
+/// Écran affiché quand un lien pointe vers un contenu qui n'existe pas
+/// (ou plus), au lieu de planter.
+class NotFoundScaffold extends StatelessWidget {
+  const NotFoundScaffold({super.key, required this.title, this.message = 'Ce contenu n\'existe pas ou plus.'});
+
+  final String title;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(),
+      body: EmptyState(icon: Icons.search_off_rounded, title: title, message: message),
+    );
+  }
+}
+
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,

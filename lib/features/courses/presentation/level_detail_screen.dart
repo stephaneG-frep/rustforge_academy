@@ -17,6 +17,7 @@ class LevelDetailScreen extends ConsumerWidget {
     final content = ref.watch(contentRepositoryProvider);
     final progress = ref.watch(progressControllerProvider);
     final level = content.levelById(levelId);
+    if (level == null) return const NotFoundScaffold(title: 'Niveau introuvable');
 
     return Scaffold(
       appBar: AppBar(title: Text('Niveau ${level.index}')),

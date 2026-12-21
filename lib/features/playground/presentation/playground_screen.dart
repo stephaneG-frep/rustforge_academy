@@ -133,7 +133,7 @@ class _PlaygroundScreenState extends ConsumerState<PlaygroundScreen> {
                                 child: Text(
                                   '$i',
                                   style: TextStyle(
-                                    fontFamily: 'monospace',
+                                    fontFamily: 'JetBrains Mono',
                                     fontSize: 13,
                                     height: 1.5,
                                     color: scheme.onSurfaceVariant.withValues(alpha: 0.5),
@@ -148,7 +148,7 @@ class _PlaygroundScreenState extends ConsumerState<PlaygroundScreen> {
                           controller: _controller,
                           maxLines: null,
                           onChanged: (_) => setState(() {}),
-                          style: const TextStyle(fontFamily: 'monospace', fontSize: 13, height: 1.5),
+                          style: const TextStyle(fontFamily: 'JetBrains Mono', fontSize: 13, height: 1.5),
                           decoration: const InputDecoration(
                             border: InputBorder.none,
                             contentPadding: EdgeInsets.only(top: 12, left: 4, right: 12),
@@ -223,7 +223,7 @@ class _PlaygroundScreenState extends ConsumerState<PlaygroundScreen> {
               child: SingleChildScrollView(
                 child: Text(
                   _result!.output,
-                  style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5),
+                  style: const TextStyle(fontFamily: 'JetBrains Mono', fontSize: 12.5),
                 ),
               ),
             ),

@@ -15,7 +15,7 @@ RustForge Academy est un véritable parcours pédagogique interactif : 20 niveau
 - **Révisions** — fiches rapides « en 30 secondes », favoris et historique de consultation.
 - **Référence** — aide-mémoire Rust consultable et recherchable, organisé en 14 catégories.
 - **Progression** — pourcentage global et par niveau, grades (Apprenti → Maître Rust), statistiques, graphique par niveau.
-- **100% hors ligne** — tout le contenu est embarqué dans l'application, toute la progression est stockée localement (Hive). Aucune donnée n'est envoyée à un serveur.
+- **100% hors ligne** — tout le contenu est embarqué dans l'application, les polices aussi, toute la progression est stockée localement (Hive CE). L'application ne fait aucune requête réseau.
 - **Thème clair / sombre** — identité visuelle originale (charbon, acier, cuivre, orange brûlé), Material 3.
 - **Accessibilité** — taille de texte ajustable, animations désactivables, contrastes soignés.
 
@@ -24,8 +24,9 @@ RustForge Academy est un véritable parcours pédagogique interactif : 20 niveau
 - Flutter (Material 3) / Dart
 - [Riverpod](https://riverpod.dev) pour la gestion d'état
 - [go_router](https://pub.dev/packages/go_router) pour la navigation (barre de navigation + sous-écrans)
-- [Hive](https://pub.dev/packages/hive) pour le stockage local (progression, favoris, réglages, snippets) — choisi pour sa légèreté et sa compatibilité multiplateforme (y compris Web), sans dépendance native ni serveur
-- [google_fonts](https://pub.dev/packages/google_fonts), [flutter_animate](https://pub.dev/packages/flutter_animate), [fl_chart](https://pub.dev/packages/fl_chart)
+- [Hive CE](https://pub.dev/packages/hive_ce) (fork maintenu de Hive, format de données compatible) pour le stockage local (progression, favoris, réglages, snippets) — choisi pour sa légèreté et sa compatibilité multiplateforme (y compris Web), sans dépendance native ni serveur
+- [fl_chart](https://pub.dev/packages/fl_chart) pour les graphiques
+- Polices Manrope et JetBrains Mono embarquées dans `assets/fonts/` (licence SIL OFL 1.1)
 
 Voir [ARCHITECTURE.md](ARCHITECTURE.md) pour le détail de l'organisation du code.
 
@@ -58,7 +59,24 @@ flutter test
 flutter build apk --release
 ```
 
-L'APK signé (ou non signé pour un test rapide) se trouve dans `build/app/outputs/flutter-apk/`.
+L'APK se trouve dans `build/app/outputs/flutter-apk/`.
+
+### Signer l'APK pour la publication
+
+Sans configuration, l'APK release est signé avec la **clé debug** : il s'installe pour des tests mais ne peut pas être publié sur le Play Store (un avertissement s'affiche pendant la compilation). Pour signer avec votre propre clé :
+
+1. Créez une clé (une seule fois, et conservez-la précieusement) :
+   ```bash
+   keytool -genkey -v -keystore ~/rustforge-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias rustforge
+   ```
+2. Créez `android/key.properties` (déjà ignoré par Git, ne le versionnez jamais) :
+   ```properties
+   storePassword=<mot de passe du keystore>
+   keyPassword=<mot de passe de la clé>
+   keyAlias=rustforge
+   storeFile=/chemin/absolu/vers/rustforge-release.jks
+   ```
+3. Relancez `flutter build apk --release` ou `flutter build appbundle --release`.
 
 Pour un bundle Android optimisé pour le Play Store :
 

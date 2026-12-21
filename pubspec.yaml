@@ -14,13 +14,11 @@ dependencies:
   cupertino_icons: ^1.0.8
   flutter_riverpod: ^2.6.1
   go_router: ^17.0.0
-  hive: ^2.2.3
-  hive_flutter: ^1.1.0
-  google_fonts: ^6.2.1
-  flutter_animate: ^4.5.2
   fl_chart: ^1.0.0
   uuid: ^4.5.1
   package_info_plus: ^8.1.2
+  hive_ce: ^2.25.1
+  hive_ce_flutter: ^2.6.2
 
 dev_dependencies:
   flutter_test:
@@ -29,3 +27,30 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  # Licences SIL OFL 1.1 des polices embarquées (affichées dans la page
+  # « Licences » via LicenseRegistry, cf. main.dart).
+  assets:
+    - assets/fonts/Manrope-OFL.txt
+    - assets/fonts/JetBrainsMono-OFL.txt
+
+  # Polices embarquées : aucune requête réseau au lancement (100 % hors ligne).
+  fonts:
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Manrope-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Manrope-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Manrope-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Manrope-ExtraBold.ttf
+          weight: 800
+    - family: JetBrains Mono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/JetBrainsMono-Bold.ttf
+          weight: 700

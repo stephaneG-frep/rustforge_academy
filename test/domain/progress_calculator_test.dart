@@ -56,9 +56,39 @@ void main() {
       expect(ProgressCalculator.isLevelCompleted(level: level, progress: progress), isTrue);
     });
 
+    test('globalPercent ignore les leçons terminées qui n\'existent plus', () {
+      // Ex. une leçon renommée entre deux versions de l'application.
+      final progress = const UserProgress().copyWith(
+        completedLessonIds: {'l1', 'l2', 'l3', 'l4', 'ancienne-1', 'ancienne-2'},
+      );
+      expect(ProgressCalculator.globalPercent(levels: [level], progress: progress), 100);
+    });
+
     test('isLevelCompleted est faux tant qu\'il manque une leçon', () {
       final progress = const UserProgress().copyWith(completedLessonIds: {'l1', 'l2', 'l3'});
       expect(ProgressCalculator.isLevelCompleted(level: level, progress: progress), isFalse);
+    });
+  });
+
+  group('UserProgress.currentStreak', () {
+    final now = DateTime(2026, 3, 1, 9); // le lendemain du 28 février
+    UserProgress withLastDay(String day) =>
+        const UserProgress().copyWith(streakDays: 5, lastActiveDay: day);
+
+    test('la série reste valable si la dernière activité date d\'aujourd\'hui', () {
+      expect(withLastDay('2026-03-01').currentStreak(now), 5);
+    });
+
+    test('la série reste valable si la dernière activité date d\'hier (changement de mois)', () {
+      expect(withLastDay('2026-02-28').currentStreak(now), 5);
+    });
+
+    test('la série est rompue après un jour sans activité', () {
+      expect(withLastDay('2026-02-27').currentStreak(now), 0);
+    });
+
+    test('aucune série sans activité enregistrée', () {
+      expect(const UserProgress().currentStreak(now), 0);
     });
   });
 

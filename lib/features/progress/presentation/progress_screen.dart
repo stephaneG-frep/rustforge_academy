@@ -61,6 +61,9 @@ class ProgressScreen extends ConsumerWidget {
             child: SizedBox(
               height: 220,
               child: BarChart(
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 150),
                 BarChartData(
                   maxY: 100,
                   gridData: const FlGridData(show: false),

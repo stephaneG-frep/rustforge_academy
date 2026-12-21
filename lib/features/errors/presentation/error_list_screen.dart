@@ -33,7 +33,7 @@ class ErrorListScreen extends ConsumerWidget {
                     children: [
                       Text(
                         error.originalMessage,
-                        style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5, fontWeight: FontWeight.w600),
+                        style: const TextStyle(fontFamily: 'JetBrains Mono', fontSize: 12.5, fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 4),
                       Text(

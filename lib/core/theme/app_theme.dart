@@ -6,12 +6,13 @@ import 'app_typography.dart';
 
 /// Construit les [ThemeData] clair et sombre de RustForge Academy.
 ///
-/// [textScaleFactor] permet à l'utilisateur d'agrandir le texte
-/// indépendamment des réglages système (accessibilité, section Paramètres).
+/// [animationsEnabled] (réglage d'accessibilité de la section Paramètres)
+/// supprime les transitions de page lorsqu'il vaut `false`.
 abstract final class AppTheme {
   static const double borderRadius = 20;
 
-  static ThemeData light() => _build(
+  static ThemeData light({bool animationsEnabled = true}) => _build(
+        animationsEnabled: animationsEnabled,
         brightness: Brightness.light,
         scheme: ColorScheme.fromSeed(
           seedColor: AppColors.copper,
@@ -22,7 +23,8 @@ abstract final class AppTheme {
         cardColor: Colors.white,
       );
 
-  static ThemeData dark() => _build(
+  static ThemeData dark({bool animationsEnabled = true}) => _build(
+        animationsEnabled: animationsEnabled,
         brightness: Brightness.dark,
         scheme: ColorScheme.fromSeed(
           seedColor: AppColors.copper,
@@ -34,6 +36,7 @@ abstract final class AppTheme {
       );
 
   static ThemeData _build({
+    required bool animationsEnabled,
     required Brightness brightness,
     required ColorScheme scheme,
     required Color scaffoldBackground,
@@ -48,6 +51,7 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: AppTypography.uiFontFamily,
       brightness: brightness,
       colorScheme: scheme,
       scaffoldBackgroundColor: scaffoldBackground,
@@ -139,12 +143,35 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.circular(14),
         ),
       ),
-      pageTransitionsTheme: const PageTransitionsTheme(
-        builders: {
-          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-        },
-      ),
+      pageTransitionsTheme: animationsEnabled
+          ? const PageTransitionsTheme(
+              builders: {
+                TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+                TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+              },
+            )
+          : PageTransitionsTheme(
+              builders: {
+                for (final platform in TargetPlatform.values)
+                  platform: const _NoTransitionsBuilder(),
+              },
+            ),
     );
   }
+}
+
+/// Transition de page instantanée, utilisée quand l'utilisateur a désactivé
+/// les animations.
+class _NoTransitionsBuilder extends PageTransitionsBuilder {
+  const _NoTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) =>
+      child;
 }

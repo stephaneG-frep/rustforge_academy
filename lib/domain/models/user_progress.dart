@@ -56,6 +56,21 @@ class UserProgress {
   int get exercisesSucceededCount =>
       exerciseResults.values.where((v) => v).length;
 
+  /// Série de jours d'activité encore en cours à la date [now] : la série
+  /// stockée n'est valable que si la dernière activité date d'aujourd'hui ou
+  /// d'hier, sinon elle est rompue et vaut 0.
+  int currentStreak(DateTime now) {
+    final yesterday = DateTime(now.year, now.month, now.day - 1);
+    if (lastActiveDay == isoDay(now) || lastActiveDay == isoDay(yesterday)) {
+      return streakDays;
+    }
+    return 0;
+  }
+
+  /// Jour au format ISO `yyyy-MM-dd` (heure locale).
+  static String isoDay(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
   UserProgress copyWith({
     Set<String>? completedLessonIds,
     Map<String, bool>? exerciseResults,

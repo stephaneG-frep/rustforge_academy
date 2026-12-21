@@ -37,8 +37,17 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
     if (exercise.type == ExerciseType.remettreOrdre) {
       _order = List<int>.generate(exercise.orderedLines.length, (i) => i)
         ..shuffle(Random(exercise.id.hashCode));
+      // Le mélange peut retomber sur la solution : on décale alors d'un cran
+      // pour ne jamais présenter un exercice déjà résolu.
+      if (_order.length > 1 && _joinedOrder(exercise) == exercise.correctAnswer) {
+        _order.add(_order.removeAt(0));
+      }
     }
   }
+
+  /// Lignes dans l'ordre actuellement affiché, au format de [Exercise.correctAnswer].
+  String _joinedOrder(Exercise exercise) =>
+      _order.map((i) => exercise.orderedLines[i]).join('|');
 
   bool get _isChoiceBased =>
       _initedFor!.type == ExerciseType.qcm ||
@@ -141,7 +150,7 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
                       const Icon(Icons.drag_handle_rounded, size: 18),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: Text(exercise.orderedLines[index], style: const TextStyle(fontFamily: 'monospace', fontSize: 13)),
+                        child: Text(exercise.orderedLines[index], style: const TextStyle(fontFamily: 'JetBrains Mono', fontSize: 13)),
                       ),
                     ],
                   ),
@@ -155,11 +164,7 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen> {
           child: FilledButton(
             onPressed: _revealed
                 ? null
-                : () => _submit(
-                    exercise,
-                    _order.map((i) => exercise.orderedLines[i]).join('|') ==
-                        exercise.correctAnswer,
-                  ),
+                : () => _submit(exercise, _joinedOrder(exercise) == exercise.correctAnswer),
             child: const Text('Valider l\'ordre'),
           ),
         ),

@@ -34,14 +34,15 @@ class ProgressController extends Notifier<UserProgress> {
     await _persist();
   }
 
-  Future<void> setLastLesson(String lessonId) async {
-    state = state.copyWith(lastLessonId: lessonId);
-    await _persist();
-  }
-
+  /// Enregistre une tentative. Une réussite est définitive : un échec
+  /// ultérieur sur le même exercice ne l'efface pas.
   Future<void> recordExerciseResult(String exerciseId, bool success) async {
+    final alreadySucceeded = state.exerciseResults[exerciseId] ?? false;
     state = state.copyWith(
-      exerciseResults: {...state.exerciseResults, exerciseId: success},
+      exerciseResults: {
+        ...state.exerciseResults,
+        exerciseId: success || alreadySucceeded,
+      },
     );
     if (success) _bumpStreak();
     await _persist();
@@ -78,19 +79,15 @@ class ProgressController extends Notifier<UserProgress> {
 
   void _bumpStreak() {
     final today = DateTime.now();
-    final todayIso = _isoDay(today);
+    final todayIso = UserProgress.isoDay(today);
     if (state.lastActiveDay == todayIso) return;
 
-    final yesterday = today.subtract(const Duration(days: 1));
-    final wasYesterday = state.lastActiveDay == _isoDay(yesterday);
     state = state.copyWith(
-      streakDays: wasYesterday ? state.streakDays + 1 : 1,
+      // currentStreak vaut 0 si la série est rompue : on repart alors de 1.
+      streakDays: state.currentStreak(today) + 1,
       lastActiveDay: todayIso,
     );
   }
-
-  String _isoDay(DateTime d) =>
-      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   Future<void> resetProgress() async {
     await _repository.clear();

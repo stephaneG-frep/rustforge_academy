@@ -131,7 +131,7 @@ class LessonScreen extends ConsumerWidget {
               ),
               child: Text(
                 lesson.diagram!,
-                style: const TextStyle(fontFamily: 'monospace', height: 1.5, fontSize: 12.5),
+                style: const TextStyle(fontFamily: 'JetBrains Mono', height: 1.5, fontSize: 12.5),
               ),
             ),
           ],
