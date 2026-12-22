@@ -1,4 +1,5 @@
 import '../../domain/models/reference_entry.dart';
+import 'reference/reference_extra.dart';
 
 /// Aide-mémoire Rust consultable et recherchable, organisé par catégorie.
 final referenceCatalog = <ReferenceEntry>[
@@ -421,4 +422,5 @@ final referenceCatalog = <ReferenceEntry>[
     description: 'run compile+exécute, build compile, check vérifie rapidement, test lance les tests, doc génère la documentation.',
     example: 'cargo check   # le plus rapide pendant le développement',
   ),
+  ...referenceExtra,
 ];

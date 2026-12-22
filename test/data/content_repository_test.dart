@@ -220,6 +220,22 @@ void main() {
       expect(next?.id, repository.levels.first.allLessons.first.id);
     });
 
+    test('l\'aide-mémoire couvre les thèmes du parcours, sans doublon', () {
+      final entries = repository.referenceEntries;
+      expect(entries.length, greaterThanOrEqualTo(85));
+      final ids = entries.map((e) => e.id).toList();
+      expect(ids.toSet().length, ids.length, reason: 'identifiants en double');
+      expect(entries.map((e) => e.title).toSet().length, entries.length, reason: 'titres en double');
+      for (final e in entries) {
+        expect([e.category, e.title, e.syntax, e.description, e.example], everyElement(isNotEmpty), reason: e.id);
+      }
+      expect(repository.referenceCategories, containsAll(['Contrôle', 'Fonctions', 'Modules', 'Structs et enums',
+          'Smart pointers', 'Concurrence', 'Fichiers et système', 'Écosystème']));
+      for (final category in repository.referenceCategories) {
+        expect(entries.where((e) => e.category == category).length, greaterThanOrEqualTo(1), reason: category);
+      }
+    });
+
     test('searchReference filtre par mot-clé insensible à la casse', () {
       final results = repository.searchReference('hashmap');
       expect(results, isNotEmpty);
