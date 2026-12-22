@@ -1,5 +1,7 @@
 import 'package:hive_ce_flutter/hive_flutter.dart';
 
+import 'desktop_storage_dir.dart';
+
 /// Points d'accès centralisés aux boîtes Hive utilisées par l'application.
 ///
 /// RustForge Academy ne dépend d'aucun backend : toute la progression,
@@ -18,7 +20,12 @@ abstract final class HiveBoxes {
 
   static Future<void> init() async {
     if (_initialized) return;
-    await Hive.initFlutter();
+    final desktopDir = desktopStorageDir();
+    if (desktopDir != null) {
+      Hive.init(desktopDir);
+    } else {
+      await Hive.initFlutter();
+    }
     progressBox = await Hive.openBox<dynamic>(progress);
     settingsBox = await Hive.openBox<dynamic>(settings);
     snippetsBox = await Hive.openBox<dynamic>(snippets);

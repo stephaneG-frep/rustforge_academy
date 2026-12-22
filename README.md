@@ -84,6 +84,17 @@ Pour un bundle Android optimisé pour le Play Store :
 flutter build appbundle --release
 ```
 
+## Paquet Linux (.deb)
+
+Pour Debian, Ubuntu et leurs dérivées (amd64). Prérequis de compilation : `clang`, `cmake`, `ninja-build`, `pkg-config` et `libgtk-3-dev`.
+
+```bash
+./scripts/build_deb.sh
+sudo apt install ./build/deb/rustforge-academy_1.0.0_amd64.deb
+```
+
+L'application apparaît ensuite dans le menu des applications (catégorie Éducation) et se lance aussi avec la commande `rustforge-academy`. Elle est installée dans `/opt/rustforge-academy` ; la progression est enregistrée dans `~/.local/share/rustforge_academy`. Pour la désinstaller : `sudo apt remove rustforge-academy`.
+
 ## Structure du projet
 
 ```
