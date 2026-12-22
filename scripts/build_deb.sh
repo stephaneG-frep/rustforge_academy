@@ -46,10 +46,15 @@ Comment=Apprendre Rust de zéro à expert, hors ligne
 Exec=/usr/bin/${PACKAGE}
 Icon=${APP_ID}
 Terminal=false
-Categories=Education;Development;
+Categories=Education;ComputerScience;
 Keywords=rust;programmation;cours;apprendre;
 StartupWMClass=${APP_ID}
 EOF
+
+# Permissions standard, indépendantes du umask de la machine de compilation.
+find "$STAGE" -type d -exec chmod 755 {} +
+find "$STAGE" -type f -exec chmod 644 {} +
+chmod 755 "$STAGE/opt/$PACKAGE/$BINARY"
 
 INSTALLED_SIZE="$(du -sk "$STAGE" --exclude=DEBIAN | cut -f1)"
 cat > "$STAGE/DEBIAN/control" <<EOF
